@@ -481,6 +481,33 @@ body.atWater #interface,body.atWater #notice,body.atWater #speech{visibility:hid
 #scoop:not([hidden])~#takeRod{display:none}
 @media(max-width:395px){#journey.serving #jButtons{gap:8px;flex-wrap:wrap}#journey.serving #jButtons button{padding:0 12px;font-size:13px}}
 
+
+/* A quiet control at the edge of the fire. */
+#embers{pointer-events:none;z-index:1}
+#emberTalk{pointer-events:auto;position:absolute;bottom:calc(var(--bot) + 79px);right:var(--pad);min-width:109px;height:45px;padding:0 17px;letter-spacing:.1em;background:#26180bc4;color:#ffdfa8;border-color:#ffc47c97;font-size:14px}
+#emberTalk:hover{background:#44301d}
+#emberTalk svg{width:19px;height:19px}
+#emberTalk kbd{font:12px Georgia,serif;line-height:18px;color:#e2c597;letter-spacing:0;border-radius:4px;border:1px solid #f2d8be55;width:19px}
+#ascend{position:fixed;inset:0;z-index:9;touch-action:manipulation;background:radial-gradient(ellipse farthest-corner at 50% 49%,transparent 37%,#01091174)}
+.soaring #interface,.soaring #speech,.soaring #notice{visibility:hidden}
+#skyWords{position:absolute;top:18%;left:50%;transform:translateX(-50%);min-width:max-content;border-radius:28px;padding:13px 23px;color:#3f2516;background:#fff9ec;font-weight:600;font-size:clamp(14px,min(4.9vw,2.45vh),22px);letter-spacing:.06em;filter:drop-shadow(0 4px 12px #25140661)}
+#skyWords:after{content:'';position:absolute;top:98%;left:50%;width:18px;height:16px;background:#fff9ec;clip-path:polygon(0 0,100% 0,46% 100%)}
+#skySkip{position:absolute;right:var(--pad);bottom:var(--bot);height:42px;padding:0 15px;font-size:12px;letter-spacing:.07em;color:#fff0d8}
+#skySkip svg{width:15px;height:15px}
+#keyLink{width:100%;justify-content:flex-start;border-radius:14px;border:1px solid #efc99162;color:#ffdd99;letter-spacing:.1em;font-size:16px;padding:9px 15px;margin:0 auto 17px;background:linear-gradient(120deg,#ffac4a1f,#fffaec06)}
+#keyLink .wrought{width:51px;height:47px;stroke-width:2.6}
+#keyLink small{margin-left:auto;color:#fbf3ddbf;font-size:12px}
+#keyLink:hover{background-color:#ecc79016}
+#journey.gilded #leaflet{background:radial-gradient(ellipse at 50% 38%,#8952233b,transparent 65%),linear-gradient(135deg,#182625fb,#121b20fc)}
+#journey.gilded #keepsake{background:radial-gradient(ellipse,#ffbc4c20,transparent 68%)}
+#journey.gilded #keepsake:after{opacity:.44;bottom:5%;height:6%;width:50%;left:25%}
+#journey.gilded #pocketModel{filter:drop-shadow(0 7px 5px #170a0266)}
+@media(max-width:845px) and (min-height:521px){body.onTrail #emberTalk{bottom:calc(var(--bot) + 126px)}}
+@media(pointer:coarse){#emberTalk kbd{display:none}}
+@media(max-height:510px){#skyWords{padding:8px 18px}#emberTalk{bottom:calc(var(--bot) + 58px);height:39px}#skySkip{bottom:10px}}
+@media(max-width:350px){#skyWords{font-size:14px;padding:11px 15px;letter-spacing:.02em}}
+
+
 </style>
 </head>
 <body>
@@ -498,6 +525,11 @@ body.atWater #interface,body.atWater #notice,body.atWater #speech{visibility:hid
 <symbol id="orbitIcon" viewBox="0 0 24 24"><path d="M6.2 8.1c-2.6 1-4.3 2.3-4.3 4 0 3.1 4.5 5.5 10.1 5.5 5.6 0 10.1-2.4 10.1-5.5 0-1.7-1.8-3.3-4.5-4.2"/><path d="m3.5 6.4 3.3 1.3-1.6 3.2"/><circle cx="12" cy="11" r="2.2"/></symbol>
 </defs></svg>
 <canvas id="stage" aria-label="夕暮れの森に囲まれた焚き火。ドラッグで視点を動かせます。"></canvas>
+<canvas id="embers" hidden aria-hidden="true"></canvas>
+<div id="ascend" hidden role="dialog" aria-label="小さなゾウ" aria-modal="true">
+ <div id="skyWords" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+ <button id="skySkip" class="glass">スキップ<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4 4 8 6-8 6ZM16 4v12"/></svg></button>
+</div>
 <div id="interface">
 <header>
 <div class="brand"><svg aria-hidden="true"><use href="#brandMark"/></svg><h1>焚き火の森</h1></div>
@@ -537,6 +569,8 @@ body.atWater #interface,body.atWater #notice,body.atWater #speech{visibility:hid
 <button id="follow" aria-pressed="false" title="近くで見る"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m15.5 15.5 5 5M7.5 10.5h6" /><path class="plus" d="M10.5 7.5v6"/></svg><span id="followText">近くで見る</span></button>
 </nav>
 </footer>
+<button id="emberTalk" class="glass" aria-label="小さなゾウに話しかける" aria-keyshortcuts="E" hidden>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18a8 8 0 0 1-3-6.8C3 6.9 6.4 4 12 4s9 2.8 9 7.2-3.3 7.5-9 7.5H9l-4 2Z"/><path d="M8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01" stroke-width="2.1"/></svg>話す<kbd>E</kbd></button>
 <button id="scoop" hidden>つかまえる<kbd>E</kbd></button>
 <button id="takeRod" class="glass" hidden aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12c4-7 10-7 16 0-6 7-12 7-16 0Zm16 0 3-4v8l-3-4Zm-9-5 3-3 3 5M10 17l3 3 2-4"/><circle cx="7.7" cy="11.5" r=".65"/></svg>釣りをする</button>
 <div id="atlasWrap" hidden>
@@ -738,6 +772,11 @@ body.atWater #interface,body.atWater #notice,body.atWater #speech{visibility:hid
 </g></svg></div>
 <img id="handBowl" alt="スペシャル天丼" hidden>
 <button id="friendLink" hidden><svg class="eleFace" viewBox="0 0 60 48" aria-hidden="true"><path fill="#728387" d="M22 9C12-2 0 4 2 20S12 34 21 29M38 9C48-2 60 4 58 20S48 34 39 29"/><path d="M15 16C15 6 23 4 30 4s15 2 15 12-5 14-10 15c-1 7 3 10 6 6l3 3c-5 8-15 7-17-1L25 31C19 29 15 24 15 16"/><path fill="#fff8d9" d="M25 23q-4 4-10 5 6 4 10 0M35 23q4 4 10 5-6 4-10 0"/><g fill="#0e2126"><circle cx="23" cy="18" r="2"/><circle cx="37" cy="18" r="2"/></g></svg>小さなゾウ<small>所持品</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+<button id="keyLink" hidden>
+<svg class="wrought" viewBox="0 0 52 48" aria-hidden="true"><g transform="rotate(-49 26 23)">
+ <circle cx="26" cy="12" r="9.3" stroke="#e5ae63"/><circle cx="26" cy="12" r="3.9" fill="#c44d26" stroke-width="1.4"/>
+ <path d="M26 21v25m-3-21h6m-6 8h6m-3 4h8v3m-8 3h10"/><circle cx="26" cy="0" r="2" stroke-width="1.8"/>
+</g></svg>カギ<small>所持品</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
 <div id="keepsake" hidden><canvas id="pocketModel" role="img" aria-label="小さなゾウ。左右のドラッグか矢印キーで回転" tabindex="0"></canvas></div>
 
 <p id="jText" aria-live="polite"></p>
@@ -3613,7 +3652,7 @@ void main(){`).replace(' gl_Position=project(P);',`
  gl_Position=project(P);`)
 const porcelainF=precisionGL+varyings+`
 uniform sampler3D field;
-uniform float metal,flash;
+uniform float metal,flash,kindling;
 uniform vec3 hit;
 in vec3 raw;
 void main(){
@@ -3661,6 +3700,15 @@ void main(){
   c+=vec3(.325,.519,.81)*pow(rim,4.2)*(.46+.77*edge);
   float kick=(.19+.81*sat(dot(n,normalize(delta))))*flash;
   c+=vec3(1.4,.86,.29)*kick*exp(-.19*dot(delta,delta));
+  if(kindling>.001){
+   float ripple=.058*sin(9.7*time+raw.x*7.)+.16*paint.x;
+   float coal=1.-smoothstep(-.71,-.52+kindling*.78,raw.y+ripple);
+   float wrap=sat(.32-.59*n.y+edge*.81+.12*n.z);
+   float lightUp=(.26+.93*coal)*kindling*wrap;
+   c*=mix(vec3(1.),vec3(1.13,.79,.54),kindling);
+   c+=vec3(1.23,.391,.042)*lightUp;
+   c+=vec3(1.04,.62,.21)*pow(sat(coal+.38*paint.y),4.)*kindling*edge;
+  }
   c*=.27+.73*forest;
  }
  c=mix(c,vec3(.263,.378,.531)*forest,fog);
@@ -3804,6 +3852,7 @@ const skyDance=(()=>{
   return {A,B,D:d,O:p,scale,bend:[0,0,0]}
  }
  function poses(){
+  if(hearth.active)return hearth.staticPose()
   if(orchard.running||orchard.loose)return orchard.poses()
   const t=age(),r=pose(seconds),bolt=dart(t)
   const hit=to||[0,0,0],flash=last>=0?ss(-.12,.029,t-flight)*ss(.65,.034,t-flight):0
@@ -3906,11 +3955,12 @@ const skyDance=(()=>{
   }
  }
  function render(cam,target){
-  if(!on&&!orchard.loose)return
+  if(!on&&!orchard.loose&&!hearth.active)return
+  if(hearth.active)prepare()
   const {r,bolt,hit,flash}=poses()
   function material(mesh,o,metal){
    const {A,B,D,O,scale,bend}=o
-   gpu.draw('above',mesh,{...cam,A,B,D,O,scale,bend,metal,hit,flash,field:'field'},target)
+   gpu.draw('above',mesh,{...cam,A,B,D,O,scale,bend,metal,hit,flash,kindling:o.ember||0,field:'field'},target)
   }
   if(visible(cam,r.O,8.54))material('ivory',r,0)
   if(bolt&&visible(cam,bolt.O,bolt.scale*1.28))material('whorl',bolt,1)
@@ -3973,6 +4023,15 @@ function portableSky(ctx,glow){
    else if(mat===3||mat===5||mat===7){R=.023;G=.022;B1=.045}
    else if(mat===4){R=G=B1=1}
    else if(mat===6){R+=.14;G+=.089;B1+=.043}
+   if(b.ember>0){
+    const warm=b.ember,ripple=.049*S(9.7*clock+u*7.)+.028*C(w*23+u*37)
+    const coal=1-ss(-.71,-.52+warm*.78,a+ripple)
+    const shine=warm*(.26+.93*coal)*clamp(.32-.59*ny+edge*.81+.12*nz)
+    const rim=warm*coal**4*edge
+    R=R*(1+.13*warm)+1.23*shine+rim
+    G=G*(1-.21*warm)+.391*shine+.62*rim
+    B1=B1*(1-.46*warm)+.042*shine+.21*rim
+   }
    const glint=flash&&!metal?.98*flash/(1+.43*((px-hit[0])**2+(py-hit[1])**2+(pz-hit[2])**2)):0
    q[i+8]=oc*R+shin+glint
    q[i+9]=oc*G+shin+.71*glint
@@ -3981,7 +4040,7 @@ function portableSky(ctx,glow){
   return {above:true,pose:q,count:src.count,index:src.index,location:{x,z,g:y,swayX:0,swayZ:0,jump:0,bodyHeight:0}}
  }
  function paint(frame,t,level,camera,depth,offset=0){
-  if(!skyDance.on&&!orchard.loose)return
+  if(!skyDance.on&&!orchard.loose&&!hearth.active)return
   const {r,bolt,hit,flash}=skyDance.poses()
   const {width,height,tx,ty}=camera
   function screen(p){
@@ -4728,7 +4787,7 @@ function drawSparks(u){
 }
 function intensity(t){return .994+.047*S(5.3*t)+.053*C(9.14*t)+.036*S(18.81*t)+.018*C(32.128*t)+.062*n2(3.1*t,0)}
 function render(frame,t,forest=1,mode=0,lensY=.432,flames=1){
- const camera={...frame,time:t,focusNear:1.38*ss(.52,.92,search.focus),light:intensity(t),forest,mirror:0,fireScale:flames,film:frame.lake?.64:1,px:[1/W,1/H],lens:[lensY*W/H,lensY]}
+ const camera={...frame,time:t,focusNear:1.38*ss(.52,.92,search.focus),light:intensity(t),forest,mirror:0,fireScale:flames*(hearth.active?.83:1),film:frame.lake?.64:1,px:[1/W,1/H],lens:[lensY*W/H,lensY]}
  const textures={mineral:'mineral',earth:'earth',shade:'shade',shadow:'occ_depth',bark:'bark',field:'field',coal:'coal',leaf:'leaf',pathTex:'pathTex'}
  let body=walker.poseAt(t),stepper=null
  const [bu,bv,bd]=projectGuest(frame,camera.lens[0],lensY,[body.x,body.g+.54,body.z])
@@ -4756,7 +4815,7 @@ function render(frame,t,forest=1,mode=0,lensY=.432,flames=1){
   }
   for(let name of ['rocks','wood','soil','trails'])gpu.draw('solid',name,params,target)
   gpu.draw('leaves','fol',{...c,leaf:'leaf',pathTex:'pathTex'},target)
-  if(skyDance.on||orchard.loose)skyDance.render(c,target)
+  if(skyDance.on||orchard.loose||hearth.active)skyDance.render(c,target)
   if(stepper)gpu.draw('walker','walker',c,target)
   if(glitter)gpu.draw('glimmer','glints',c,target,true)
  }
@@ -5167,7 +5226,7 @@ function softwareTrail(canvas,ctx,load,paintGuest,paintWalker,fireFrame,glow,pai
    ctx.globalCompositeOperation='screen'
    glow(X,Y,s*1.28,'255,100,17',.37*lit)
    const phase=F(t*26)%180
-   let dy=settings.size*s*1.47
+   let dy=settings.size*(hearth.active?.83:1)*s*1.47
    ctx.drawImage(fireFrame(phase),X-s*.572,Y+s*.23-dy,s*1.14,dy)
    glow(X,Y,s*.39,'255,178,59',.33*lit)
    for(let q of sparkList){
@@ -5198,6 +5257,10 @@ function softwareTrail(canvas,ctx,load,paintGuest,paintWalker,fireFrame,glow,pai
   let pose=walker.poseAt(t)
   queue(walker.state,pose,paintWalker,()=>walker.animate(t,true,frame.eye,pose))
   if(!frame.lake)items.push({d:Z,draw:fire})
+  if(!frame.lake&&!frame.fishing){
+   hearth.project(frame,lens,camera)
+   if(hearth.active)items.push({d:Z-.195,draw(){ctx.globalCompositeOperation='source-over';paintSky(frame,t,level,camera,depth)}})
+  }
   items.sort((a,b)=>b.d-a.d)
   for(let item of items)item.draw()
   ctx.globalCompositeOperation='source-over'
@@ -5410,6 +5473,7 @@ async function portableRenderer(canvas){
  paint.prepareTrail=()=>{
   if(!outside)outside=softwareTrail(canvas,ctx,fetchFrame,paintGuest,paintWalker,fireFrame,glow,paintSky)
  }
+ paint.tongue=fireFrame
  paint.fish=(view,lens,t)=>{paint.prepareTrail();outside(view,lens,t)}
  function paint(yaw,h,d,t,frame){
   // The detail plates end just above the fire. Switch to the free
@@ -5535,7 +5599,7 @@ async function portableRenderer(canvas){
   paintActors(false)
   let cycle=((t-startTime)*28)%180,i=F(cycle),crossing=t-startTime<1?1:ss(0,11,cycle)
   f.globalCompositeOperation='source-over';f.globalAlpha=1;f.fillStyle='#000';f.fillRect(0,0,384,608)
-  let amount=settings.size*(1+.023*S(t*3.47))
+  let amount=settings.size*(hearth.active?.83:1)*(1+.023*S(t*3.47))
   let topF=472-(472-31)*amount
   let flameWidth=323+9*S(t*1.12)
   function stamp(index,opacity){
@@ -5565,6 +5629,8 @@ async function portableRenderer(canvas){
    ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(sx-p.vx*3,sy+p.vy*3.1);ctx.stroke()
   }
   ctx.globalCompositeOperation='source-over'
+  hearth.project(frame,0,camera)
+  if(hearth.active&&!cf)paintSky(frame,t,level,camera,getMap(id),phase-Math.round(phase))
   paintActors(true)
   if(cf){
    ctx.save();ctx.setTransform(1,0,0,1,0,0)
@@ -5931,7 +5997,64 @@ function createSound(){
  }
 
 
- return {ac,supper,burst,volumes,footstep,mix,chime,waterNote,pronounce,paper,skyTone,mute(value){automate(main.gain,value?0:.93,value?.067:.26)}}
+
+ function coalNote(kind,pan=0,amount=1){
+  const base=ac.currentTime,live=kind==='snap'||kind==='toss',volume=live?settings.fireVol:settings.natureVol
+  if(!volume||!amount||ac.state!=='running')return
+  const out=gain(volume*amount,main)
+  let bus=out
+  if(live&&ac.createStereoPanner){bus=link(ac.createStereoPanner(),out);bus.pan.value=pan*.51}
+  function envelope(amp,t,len,attack){
+   const env=gain(0,bus),g=env.gain
+   g.setValueAtTime(0,t)
+   g.linearRampToValueAtTime(amp,t+attack)
+   g.exponentialRampToValueAtTime(.0001,t+len)
+   return env
+  }
+  function tone(hz,end,amp,lag,len,atk=.006,type='sine'){
+   const u=base+lag,q=link(ac.createOscillator(),envelope(amp,u,len,atk))
+   q.type=type;q.frequency.setValueAtTime(hz,u);q.frequency.exponentialRampToValueAtTime(end,u+len)
+   q.start(u);q.stop(u+len+.01)
+  }
+  function puff(hz,end,amp,lag,len,atk=.002){
+   const u=base+lag,band=filter(envelope(amp,u,len,atk),'bandpass',hz,.92)
+   const src=link(ac.createBufferSource(),band),buffer=ac.createBuffer(1,F(sr*len),sr),b=buffer.getChannelData(0)
+   for(let i=0;i<b.length;i++)b[i]=2*R()-1
+   src.buffer=buffer;band.frequency.setValueAtTime(hz,u)
+   band.frequency.exponentialRampToValueAtTime(end,u+len);src.start(u)
+  }
+  if(kind==='snap'){
+   const n=1+F(4*R())
+   for(let i=0;i<n;i++){
+    let q=i*(.029+R()*.031),h=1260+R()*3680
+    puff(h,720,.082+R()*.135,q,.043+.071*R(),.0007)
+    tone(h*.43,205,.056,q,.028+.042*R(),.0007)
+   }
+  }else if(kind==='toss'){
+   puff(950,2300,.16,.04,.86,.31);tone(289,126,.16,1.18,.3)
+   puff(640,155,.22,1.23,.44);puff(4610,1670,.15,1.29,.49)
+  }else if(kind==='reply'){
+   for(let i=0;i<5;i++){
+    const d=[0,.31,.89,1.52,2.27][i],f=[131,147,112,157,131][i]
+    tone(f*1.52,f,.14,d,.56,.075,'triangle');tone(f*3,f*2,.061,d,.42,.049)
+    puff(970,281,.108,d,.42,.06)
+   }
+  }else if(kind==='rise'){
+   tone(102,507,.28,0,1.91,.11,'triangle')
+   puff(186,2540,.68,0,2.12,.14);puff(1102,341,.4,.32,1.73,.2)
+   for(let j=0;j<6;j++)tone(381*2**(j/5),592*2**(j/5),.063,j*.184,1.18,.094)
+  }else{
+   const notes=kind==='ring'?[1318,1969,2638]:kind==='shine'?[987.77,1318.51,1567.98,1975.53]:[659.25,987.77,1318.51]
+   notes.forEach((f,i)=>{
+    const at=i*(kind==='ring'?.057:.099)
+    tone(f,f*.999,.093/(1+i*.15),at,1.72)
+    tone(f*2.011,f*2,.022,at,.68)
+   })
+  }
+ }
+
+
+ return {ac,coalNote,supper,burst,volumes,footstep,mix,chime,waterNote,pronounce,paper,skyTone,mute(value){automate(main.gain,value?0:.93,value?.067:.26)}}
 }
 let suspendTimer
 async function soundOn(value){
@@ -7145,10 +7268,14 @@ const orchard=(()=>{
   aim=null;can=false;el('scoop').hidden=true
  }
  function load(d){
-  state=d?.given===true?(d.item===tusk?'pocket':d.scene==='supper'?'supper':'run'):''
-  busy=false;t=0;resetRun()
+  state=d?.given===true?(d.item===tusk?'pocket':d.item==='カギ'?'key':['supper','coal','ascent'].includes(d.scene)?d.scene:'run'):''
+  busy=false;t=0;resetRun();hearth.restore(state)
  }
- const save=()=>state==='pocket'?{given:true,item:tusk}:state?{given:true,scene:state}:undefined
+ function advance(from,to){
+  if(state!==from||!story.returned||busy)return false
+  state=to;story.save();return true
+ }
+ const save=()=>state==='key'?{given:true,item:'カギ'}:state==='pocket'?{given:true,item:tusk}:state?{given:true,scene:state}:undefined
  const loose=()=>state==='run'&&story.returned
  function cue(id){if(playing)soundscape.supper(id)}
  function say(word){
@@ -7306,6 +7433,7 @@ const orchard=(()=>{
  }
  function drawToy(){
   const canvas=el('pocketModel')
+  if(state==='key'){brassKey.inspect(canvas,spin);return}
   if(!portrait){
    canvas.width=652;canvas.height=420
    portrait=portableSky(canvas.getContext('2d'),()=>{})
@@ -7602,8 +7730,518 @@ const orchard=(()=>{
   layer(cam,lens)
   return true
  }
- return {load,install,save,frame,start,finish,poses,sparks,catPose,floorShade,flee,locate,catchTiny,tap,admire,keypress,hush,
+ return {load,install,save,frame,start,finish,poses,sparks,catPose,advance,puppet,get stage(){return state},floorShade,flee,locate,catchTiny,tap,admire,keypress,hush,
   get running(){return busy},get given(){return !!state},get captured(){return state==='pocket'},get loose(){return loose()}}
+})()
+
+
+
+/* A warded brass key. Turned shaft, beaded double rim and a cabochon held
+   between two curved tusks. Use one triangle mesh for both hand and bag. */
+const brassKey=(()=>{
+ let mesh=null,rasters=new WeakMap()
+ function forge(){
+  const m=new Mesh('brass'),fill=(n,k,mat,fn)=>{
+   for(let j=0;j<=k;j++)for(let i=0;i<=n;i++){
+    let [p,h]=fn(TAU*i/n,j/k)
+    let b=m.vert(p,unit(h),0,0,mat)
+    if(j&&i)m.patch(b,n+1)
+   }
+  }
+  function torus(x,y,z,R,r,mat=0,flat=false,sections=48){
+   fill(sections,12,mat,(a,b)=>{
+    const v=b*TAU,c=C(a),s=S(a),k=R+r*C(v)
+    return flat?[[x+k*c,y+r*S(v),z+k*s],[c*C(v),S(v),s*C(v)]]:
+      [[x+k*c,y+k*s,z+r*S(v)],[c*C(v),s*C(v),S(v)]]
+   })
+  }
+  function bead(x,y,z,w,h,d,mat=1,n=12){
+   fill(n,n===12?7:17,mat,(a,b)=>{
+    let q=PI*(b-.5),X=C(q)*C(a),Y=S(q),Z=C(q)*S(a)
+    return [[x+w*X,y+h*Y,z+d*Z],[X/w,Y/h,Z/d]]
+   })
+  }
+  function turn(nodes,mat=0){
+   for(let i=1;i<nodes.length;i++){
+    let [y,r]=nodes[i-1],[h,u]=nodes[i]
+    fill(28,1,mat,(a,b)=>{
+     const R=lerp(r,u,b)
+     return [[R*C(a),lerp(y,h,b),R*S(a)],[C(a)*(h-y),r-u,S(a)*(h-y)]]
+    })
+   }
+  }
+  function tooth(x,y,w,h){
+   // Planar faces stepped inwards for the bright bevel on every edge.
+   const d=.047,f=.013
+   let ring=(u,z)=>[[x+u,y+u,z],[x+w-u,y+u,z],[x+w-u,y+h-u,z],[x+u,y+h-u,z]]
+   function face(a,b,c,d,mat){
+    const n=unit(cross(sub(b,a),sub(d,a))),j=m.n
+    for(let v of [a,b,c,d])m.vert(v,n,0,0,mat)
+    m.quad(j,j+1,j+2,j+3)
+   }
+   let rings=[ring(f,-d),ring(0,-d+f),ring(0,d-f),ring(f,d)]
+   face(...rings[0].slice().reverse(),0);face(...rings[3],0)
+   for(let i=0;i<3;i++)for(let j=0;j<4;j++){
+    const a=rings[i],b=rings[i+1],k=(j+1)%4
+    face(a[j],a[k],b[k],b[j],i===1?2:1)
+   }
+  }
+  turn([[-1.089,0],[-1.08,.044],[-1.05,.066],[-.996,.071],[-.965,.059],[-.63,.059],[-.601,.082],[-.55,.082],[-.525,.058],[.023,.061],[.065,.096],[.123,.093],[.141,.119],[.21,.107],[.263,.071],[.273,0]])
+  for(let y of [-.999,-.627,-.534,.059,.123,.201]){
+   const r=y>.12?.107:y>-.2?.089:y<-.94?.065:.074
+   torus(0,y,0,r,.011,2,true,22);torus(0,y+.014,0,r+.003,.012,1,true,22)
+  }
+  for(let i=0;i<8;i++){
+   let a=i*PI/4;bead(.058*C(a),-.245,.058*S(a),.005,.236,.005,2)
+  }
+  tooth(.021,-.956,.121,.306)
+  tooth(.112,-.725,.172,.077)
+  tooth(.192,-.808,.093,.131)
+  tooth(.115,-.964,.197,.083)
+  tooth(.278,-.94,.043,.095)
+  torus(0,.57,0,.332,.055,0,false,72)
+  for(let s of [-1,1]){
+   torus(0,.57,s*.038,.356,.014,1)
+   torus(0,.57,s*.038,.305,.015,2)
+   for(let j=0;j<34;j++){
+    let a=TAU*j/34
+    bead(.33*C(a),.57+.33*S(a),s*.054,.012,.012,.009,1)
+   }
+  }
+  for(let s of [-1,1]){
+   torus(s*.308,.57,0,.119,.026,0)
+   bead(s*.428,.57,0,.042,.055,.046,1)
+   // Mirrored scrolls taper to an ivory point below the central red stone.
+   fill(15,27,1,(a,b)=>{
+    const l=-1.79+3.92*b,w=(.016+.021*S(PI*b))*(1-.83*b**6)
+    const x=.125+.126*C(l),y=.515+.208*S(l),nx=.208*C(l),ny=.126*S(l),q=hypot(nx,ny)
+    return [[s*(x+w*nx*C(a)/q),y+w*ny*C(a)/q,w*S(a)],[s*nx*C(a)/q,ny*C(a)/q,S(a)]]
+   })
+   bead(s*.121,.748,0,.018,.019,.023,1)
+  }
+  torus(0,.985,0,.066,.022,0)
+  bead(0,.91,0,.062,.047,.048,1)
+  bead(0,.784,0,.025,.089,.023,1)
+  bead(0,.345,0,.027,.094,.024,1)
+  torus(0,.562,0,.125,.028,1)
+  torus(0,.562,0,.097,.014,2)
+  bead(0,.562,0,.101,.103,.098,3,26)
+  return {rest:m.v.slice(0,m.n*12),index:m.i.slice(0,m.m),pose:new Float32Array(m.n*12),count:m.n,above:true,location:{x:0,g:0,z:0,swayX:0,swayZ:0,jump:0,bodyHeight:0}}
+ }
+ const eye=cameraFrame([0,0,3.8],0,0)
+ // Length is measured in pixels along the stem before perspective.
+ function draw(g,cx,cy,length,yaw,lean){
+  if(!mesh)mesh=forge()
+  let raster=rasters.get(g)
+  if(!raster){raster=softwareGuest(g);rasters.set(g,raster)}
+  const {rest:v,pose:p}=mesh,a=C(yaw),b=S(yaw),c=C(lean),s=S(lean)
+  for(let i=0;i<v.length;i+=12){
+   const x=a*v[i]+b*v[i+2],y=v[i+1],z=a*v[i+2]-b*v[i]
+   const nx=a*v[i+3]+b*v[i+5],ny=v[i+4],nz=a*v[i+5]-b*v[i+3]
+   p[i]=c*x-s*y;p[i+1]=s*x+c*y;p[i+2]=z
+   const X=c*nx-s*ny,Y=s*nx+c*ny
+   p[i+3]=X;p[i+4]=Y;p[i+5]=nz
+   const l=clamp(.65*Y-.42*X+.625*nz)
+   const r=clamp(.8*X+.142*Y+.56*nz)
+   const w=pow(clamp(.397*Y-.23*X+.89*nz),24),shine=pow(r,14)
+   const mat=v[i+8],k=mat===1?1.22:mat===2?.44:1
+   const lit=k*(.27+.56*l+.34*pow(abs(Y+.17*X),4)+.28*shine+.084*(1-abs(nz)))
+   const spec=k*(.81*w+.46*shine+.22*pow(clamp(.914*nz-.408*Y),19))
+   if(mat===3){
+    p[i+8]=.59+.23*l+.31*r+w;p[i+9]=.036+.095*r+.92*w;p[i+10]=.018+.051*r+.76*w
+   }else{
+    p[i+8]=lit*1.12+spec;p[i+9]=lit*.72+spec*.93;p[i+10]=lit*.287+spec*.71
+   }
+  }
+  const u=length/(2.155*717.76/3.8)
+  g.save();g.translate(cx,cy);g.scale(u,u);g.translate(-592,-384)
+  raster(mesh,eye,0,1,1,{width:596,height:570,tx:-294,ty:-99,zoom:max(1.18,u)},null,0)
+  g.restore()
+ }
+ function inspect(canvas,spin){
+  canvas.width=652;canvas.height=420
+  const ctx=canvas.getContext('2d')
+  draw(ctx,340,220,436,spin,.92)
+ }
+ return {draw,inspect}
+})()
+
+
+/* At the hearth the same sculpture can be watched for as long as desired.
+   A deliberate second interaction starts the departure. No new save key. */
+const hearth=(()=>{
+ const line='わたしは一向にかまわんッッ'
+ const lift=3.39,release=3.73,done=8.13
+ const ember=()=>orchard.stage==='coal',flying=()=>orchard.stage==='ascent'
+ const visible=()=>story.returned&&(ember()||flying())
+ const near=()=>story.returned&&!lakeside.on&&(mode!=='walk'||hypot(x,z)<3.45)
+ const free=()=>ready&&!story.modal&&!story.active&&!atlasOpen&&!angling.busy&&panel.hidden&&!catState.look&&!guestState.look
+ const bump=x=>exp(-x*x),phase=(a,b)=>ss(a,b,t)
+ let age=0,t=0,bearing=0,angle=0,voice=null,shot=false,next=0,glints=[]
+ let sample=null,hit=null,able=false,heat=0,pose=null,drop=null
+ function hush(){
+  if(voice){try{window.speechSynthesis.cancel()}catch(e){}voice=null}
+ }
+ function speak(){
+  if(!playing||!settings.natureVol)return
+  try{
+   const local=window.speechSynthesis?.getVoices().find(v=>v.localService&&/^ja([_-]|$)/i.test(v.lang))
+   if(local){
+    voice=new SpeechSynthesisUtterance(line)
+    voice.voice=local;voice.lang='ja-JP';voice.rate=1.04;voice.pitch=.72
+    voice.volume=min(.96,settings.natureVol*1.95)
+    window.speechSynthesis.speak(voice);return
+   }
+  }catch(e){}
+  soundscape.coalNote('reply')
+ }
+ function hide(){
+  able=false;hit=null;sample=null
+  el('emberTalk').hidden=true;el('embers').hidden=true
+ }
+ function restore(s){
+  if(shot){stopShot()}
+  hide();hush();glints.length=0;age=s==='coal'||s==='ascent'?7.4:0;t=0
+  next=age+.13;pose=drop=null;heat=0;bearing=angle=startYaw
+ }
+ function install(){
+  el('emberTalk').onclick=talk
+  el('skySkip').onclick=finish
+  el('keyLink').onclick=()=>story.keyItem(false)
+ }
+ function settle(){
+  stopInput();parley.clear();homeSky();changeMode('sit',false)
+  guestState.focus=0
+  a=ta=startYaw;h=th=.84;d=td=2.30;lastFrame=null
+  wake()
+ }
+ function offer(){
+  if(!orchard.captured||!near()||story.modal||story.active)return
+  settle()
+  if(!orchard.advance('pocket','coal'))return
+  age=0;t=0;heat=0;hit=null;able=false;bearing=angle=startYaw;next=1.05
+  skyDance.prepare()
+  if(playing)soundscape.coalNote('toss')
+ }
+ function talk(){
+  if(!able||!near()||!free()||!ember())return
+  if(orchard.advance('coal','ascent'))begin()
+ }
+ function begin(){
+  if(shot)return
+  shot=true;t=0;age=max(age,4.4);able=false;hit=null;drop=null
+  const oldBearing=bearing
+  settle()
+  angle=startYaw
+  bearing=shortest(angle,oldBearing)
+  skyDance.prepare()
+  if(lite)lite.prepareTrail()
+  el('interface').inert=true
+  document.body.classList.add('soaring')
+  el('emberTalk').hidden=true
+  el('ascend').hidden=false;el('skyWords').hidden=true
+  el('skySkip').focus({preventScroll:true})
+ }
+ function stopShot(){
+  shot=false;hush();hide()
+  el('ascend').hidden=el('skyWords').hidden=true
+  el('skyWords').textContent=''
+  document.body.classList.remove('soaring')
+  el('interface').inert=false
+ }
+ function finish(){
+  if(!shot||!flying())return
+  stopShot();glints.length=0;pose=drop=null;heat=0;settle()
+  if(!orchard.advance('ascent','key'))return
+  if(playing)soundscape.coalNote('gift')
+  story.keyItem(true)
+ }
+ function keypress(e){
+  if(shot){
+   if(e.code==='Tab'){e.preventDefault();el('skySkip').focus()}
+   if(!e.repeat&&e.code==='Escape')finish()
+   if(!e.repeat&&e.code==='KeyM'){hush();soundOn(!playing)}
+   return true
+  }
+  if(!e.repeat&&e.code==='KeyE'&&able&&near()&&free()){e.preventDefault();talk();return true}
+  return false
+ }
+ function tap(u,v,padding){
+  if(!hit||!near()||!free())return false
+  const [cx,cy,rx,ry]=hit
+  if(((u-cx)/(rx+padding/innerWidth))**2+((v-cy)/(ry+padding/innerHeight))**2>1.07)return false
+  if(orchard.captured){story.companion(false,true);return true}
+  if(ember()){talk();return true}
+  return false
+ }
+ function project(frame,lens,camera){
+  if(!(orchard.captured||visible())||lakeside.on||frame.fishing||frame.lake)return
+  const w=innerWidth,h=innerHeight
+  const map=camera?pos=>{
+   const [u,v,q]=projectGuest(frame,592/717.76,384/717.76,pos)
+   return [(u*1184+camera.tx)*w/camera.width,(v*768+camera.ty)*h/camera.height,q,717.76*h/camera.height/max(.05,q)]
+  }:pos=>{
+   const [u,v,q]=projectGuest(frame,lens*w/h,lens,pos)
+   return [u*w,v*h,q,h/(2*lens*max(q,.05))]
+  }
+  sample={map,w,h}
+ }
+ function model(){
+  const arriving=still?1:ss(0,1.26,age),q=1-arriving
+  const b=shot?lerp(bearing,angle,phase(0,.55)):bearing
+  const warm=ss(.95,8.6,age)
+  const settle=still?0:abs(S(max(0,age-1.26)*10))*exp(-max(0,age-1.26)*6)*.06
+  const word=shot?phase(.19,.54)*phase(3.19,2.91):0
+  const crouch=shot?phase(2.8,lift-.1)*phase(lift+.15,lift-.105):0
+  const u=max(0,t-lift),power=still?.76:1
+  const alt=(.87*u+u*u*(2.46+.35*u))*power
+  const dist=.216+q*1.11-min(2.25,u*u*.238)
+  const drift=.376*q+.18*u*power*S(u*1.56)
+  const above=.579+settle-.151*q+.658*S(PI*arriving)+.005*S(age*3.7)-.083*crouch+alt
+  const O=[S(b)*dist+C(b)*drift,above,C(b)*dist-S(b)*drift]
+  const nod=-.104+.05*S(age*2.52)+.16*crouch-.34*phase(lift-.067,lift+.18)+word*(.092*S(t*8.13)-.049)
+  const tilt=still?0:.03*C(age*1.77)-.36*q+.025*word*S(t*13)-.18*S(4*u)*phase(lift,lift+.64)
+  const yaw=b-.086+.053*S(age*1.2)-.414*q+(still?0:TAU*phase(lift+.5,lift+2.71))
+  const m=orchard.puppet(O,.399-.138*q,yaw,tilt,nod,age*3.21+u*6)
+  m.bend[2]+=.074*word*(.5+.5*S(19*t))+.33*phase(2.91,release)*phase(4.69,release)
+  heat=(.19*ss(.72,1.54,age)+.81*warm)*(.932+.044*C(13.1*age)+.024*S(21*age))
+  if(shot)heat=lerp(heat,1,phase(.1,1.92))*phase(5.48,3.73)
+  m.ember=heat
+  return m
+ }
+ function transform(p){return skyDance.place(pose,...p)}
+ function trail(){
+  if(age<next||shot&&t>lift+.32)return
+  next=age+(.19+.68*Math.random())*(1.44-.85*heat)
+  const q=(Math.random()-.5)*1.74
+  const src=transform([q,-.54+.28*heat*Math.random(),.24])
+  const delta=mode==='walk'?hypot(x,z):0
+  if(playing&&!lakeside.on&&delta<10&&!story.modal&&!angling.busy)
+   soundscape.coalNote('snap',q,ss(10,2.8,delta)*(.51+.47*heat))
+  if(still)return
+  for(let i=0;i<3+heat*6;i++)glints.push({p:src,t:age,a:Math.random()*TAU,k:.13+.56*Math.random(),rise:.47+.81*Math.random(),life:.43+.51*Math.random()})
+ }
+ function view(aspect){
+  // The gaze travels with the elephant through the opening in the canopy.
+  const n=phase(0,.8)*phase(3.88,2.87),rise=phase(3.24,5.34)
+  const radius=2.3-.38*n+.96*rise
+  const eye=[S(angle)*radius,.847+.11*rise,C(angle)*radius]
+  const up=min(16,pose.O[1]-.156+.085*n)
+  const target=[pose.O[0],up,pose.O[2]],delta=sub(eye,target)
+  const tilt=atan2(-delta[1],hypot(delta[0],delta[2]))
+  const cam=cameraFrame(eye,atan2(delta[0],delta[2]),tilt)
+  const lens=max(.433-.059*n+.123*rise,(.344-.034*n+.054*rise)/aspect)
+  return [cam,lens]
+ }
+ function update(diff,dt,aspect){
+  sample=null
+  if(!visible()){
+   if(able||!el('embers').hidden)hide()
+   if(!orchard.captured)hit=null
+   return false
+  }
+  if(!ready)return false
+  if(flying()&&!shot)begin()
+  // Keep the line and chimes on wall time at low frame rates. Limit the
+  // advance where the trunk first lets go, so that motion remains visible.
+  const j=min(shot&&t>2.93&&t<4.34?.265:.49,diff),prev=t
+  if(!shot&&(story.modal||angling.busy||atlasOpen||lakeside.on)){hide();return false}
+  if(shot)t+=j
+  age+=j
+  if(shot&&t>=done){finish();return true}
+  pose=model();glints=glints.filter(p=>age-p.t<p.life)
+  trail()
+  if(!shot)return false
+  if(prev<.3&&t>=.3){
+   el('skyWords').textContent=line;el('skyWords').hidden=false;speak()
+  }
+  if(prev<lift&&t>=lift){hush();el('skyWords').hidden=true;if(playing)soundscape.coalNote('rise')}
+  if(prev<release&&t>=release&&playing)soundscape.coalNote('ring')
+  if(prev<6.14&&t>=6.14&&playing)soundscape.coalNote('shine')
+  const [cam,lens]=view(aspect)
+  crackle(clock,dt,cam)
+  if(lite)lite.fish(cam,lens,clock)
+  else render(cam,clock,settings.ambient,0,lens,settings.size)
+  project(cam,lens);present()
+  return true
+ }
+
+
+ // Recover the radiance of the original 3D fire pass for the smaller
+ // flames. Keep only two low-resolution stamps, never a second movie.
+ const motes=[{},{}]
+ function wisp(n,t){
+  const slot=motes[n],i=F(t*23)%180
+  if(slot.shown===i)return slot.layer
+  const img=lite?lite.tongue(i):slot.wait
+  const frameId=lite?i:slot.id
+  // Use the last decoded frame while the next one is being loaded.
+  // Even on a slow device a new request cannot displace an unpainted frame.
+  if(!lite&&slot.id!==i&&(!img||img.complete)){
+   slot.id=i
+   slot.wait=new Image()
+   slot.wait.src='data:image/webp;base64,'+embedded['f'+i]
+  }
+  if(!img?.complete||!img.naturalWidth||slot.image===img)return slot.layer
+  if(!slot.layer){
+   const c=slot.layer=document.createElement('canvas')
+   c.width=148;c.height=205
+   slot.pen=c.getContext('2d',{willReadFrequently:true})
+  }
+  slot.image=img;slot.shown=frameId
+  const p=slot.pen
+  p.drawImage(img,0,0,148,205)
+  const frame=p.getImageData(0,0,148,205),rgba=frame.data
+  for(let k=0;k<rgba.length;k+=4){
+   const r=rgba[k],g=rgba[k+1],b=rgba[k+2]
+   const a=max(r,g,b)
+   if(a<9){rgba[k+3]=0;continue}
+   const s=255/a
+   rgba[k]=r*s;rgba[k+1]=.92*g*s;rgba[k+2]=.71*b*s;rgba[k+3]=a
+  }
+  p.putImageData(frame,0,0)
+  return slot.layer
+ }
+
+
+ function present(){
+  if(!sample){if(able||hit||!el('embers').hidden)hide();return}
+  const {map,w,h}=sample
+  const has=orchard.captured,live=visible()&&pose
+  if(!live&&!has){hide();return}
+  const [cx,cy,zf,f]=map(has?[0,.432,0]:pose.O)
+  const seen=zf>.12&&cx>-.21*f&&cy>-.3*f&&cx<w+.21*f&&cy<h+.31*f
+  const active=seen&&!shot&&free()&&near()
+  hit=active?[cx/w,cy/h,.44*f/w,(has?.48:.338)*f/h]:null
+  able=!!(active&&live&&age>=2.05)
+  el('emberTalk').hidden=!able
+  const canvas=el('embers')
+  if(has||!shot&&(!seen||zf>6.3||!free())){canvas.hidden=true;return}
+  canvas.hidden=false
+  const dpr=min(2,devicePixelRatio,sqrt(2470000/(w*h))),span=min(w,h)
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){
+   canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)
+  }
+  const g=canvas.getContext('2d')
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h)
+  g.save();g.globalCompositeOperation='lighter'
+  const aura=(x,y,r,rgb,alpha)=>{
+   if(alpha<=.001||r<.25)return
+   g.globalAlpha=clamp(alpha)
+   const k=g.createRadialGradient(x,y,0,x,y,r)
+   k.addColorStop(0,'rgba('+rgb+',.98)');k.addColorStop(.25,'rgba('+rgb+',.53)');k.addColorStop(1,'rgba('+rgb+',0)')
+   g.fillStyle=k;g.fillRect(x-r,y-r,2*r,2*r)
+  }
+  function dust(x,y,r,a,vx,vy){
+   if(a<.02)return
+   aura(x,y,r*4,'254,88,9',a*.57)
+   g.globalAlpha=clamp(a);g.strokeStyle='#ffd696';g.lineWidth=max(.67,r*.65);g.lineCap='round'
+   g.beginPath();g.moveTo(x,y);g.lineTo(x+vx,y+vy);g.stroke()
+  }
+  // Short tongues of fire attached to the lower half of the sculpture.
+  // Reproject the moving roots for a walk around the hearth.
+  const fade=shot?phase(lift+.49,lift+.031):1
+  const fuel=ss(.92,2.18,age)*fade
+  if(fuel>.001){
+   const [bx,by]=map(transform([0,-.62,.204]))
+   aura(bx,by,.52*f,'255,78,10',fuel*.35)
+   const rate=still?.42:1
+   const a=wisp(0,age*rate),b=wisp(1,1.491+age*.89*rate)
+   for(let i=0;i<9;i++){
+    const foot=[-.886,-.627,-.485,-.198,.046,.288,.435,.61,.836][i]
+    const middle=1-abs(foot)
+    const spread=ss(.021,.54,heat-.39*abs(foot))
+    const wobble=age*rate*(3.78+.91*C(i))+8.34*i
+    const wave=.5+.31*S(wobble)+.19*C(1.69*wobble)
+    const power=fuel*spread*(.37+.63*wave)
+    if(power<.014)continue
+    const [X,Y,depth,scale]=map(transform([foot,-.687+.052*C(3*i),.187+.093*C(i*13.1)]))
+    if(depth<.06)continue
+    const size=scale*(.086+.334*heat)*(.65+.27*middle+.49*wave)
+    const width=size*(.44+.31*middle+.096*C(wobble))
+    aura(X,Y-.073*size,size*.43,'255,77,9',power*.47)
+    const pic=i%2?b:a
+    if(!pic)continue
+    g.save()
+    g.globalAlpha=clamp(power*(.65+.21*middle))
+    g.translate(X,Y);g.rotate(.126*S(.83*wobble)+.076*foot)
+    if(i%3===1)g.scale(-1,1)
+    g.drawImage(pic,-width*.5,-size*.838,width,size)
+    g.restore()
+   }
+  }
+  for(const p of glints){
+   const u=age-p.t,r=u*p.k
+   const [X,Y,D,Fx]=map(add(p.p,[r*C(p.a)+.017*S(u*12),u*p.rise-u*u*.44,r*S(p.a)]))
+   if(D>.1)dust(X,Y,max(.91,Fx*.0061),ss(p.life,.03,u),-Fx*.006*C(p.a),Fx*.012)
+  }
+  if(shot){
+   const bubble=el('skyWords')
+   if(!bubble.hidden){
+    const top=clamp(cy-f*.36-(bubble.offsetHeight||53)-17,12,h*.36)
+    bubble.style.top=top+'px'
+   }
+   const power=phase(2.57,lift)*phase(4.36,lift)
+   const elapsed=t-lift
+   aura(cx,cy,.71*f,'255,189,78',power*.79)
+   aura(cx,cy,.39*f,'255,223,149',power*.68)
+   if(!still&&elapsed>0&&elapsed<3.66){
+    // Sparks remain behind the rising model, in world coordinates.
+    for(let j=0;j<111;j++){
+     const lag=.0132*j,u=elapsed-lag
+     if(u<0)continue
+     const radius=.11+.26*lag+.096*C(3.1*j)
+     const dr=.216-min(2.25,u*u*.238)
+     const [px,py,D,pf]=map([dr*S(angle)+radius*C(u*8+j*1.73),
+       .472+.87*u+u*u*(2.46+.35*u)+lag*(.18+.26*S(j)),dr*C(angle)+radius*S(u*8+j*1.73)])
+     if(D>.1)dust(px,py,max(.93,pf*(.007+.008*abs(C(j)))),(1-j/111)*phase(6.88,4.23),radius*3*S(j),max(2,pf*.043))
+    }
+   }
+   // The little gift first leaves the end of the trunk and then turns
+   // as the viewer looks upward. Its world-space source is sampled once.
+   if(t>=release){
+    if(!drop){
+     let p=map(transform([-.081+pose.bend[1],-.188+pose.bend[2],.645]))
+     drop=[p[0]/w,p[1]/h]
+    }
+    const u=phase(release,release+.94),turn=phase(4.68,7.23),arrive=phase(5.15,7.16)
+    const X=w*lerp(drop[0],.5,u)+span*(.209*S(PI*.84*u)+.118*u)*(1-turn)
+    const Y=h*(lerp(drop[1],.645,u)-.25*S(PI*u)*(still?.23:1)-.128*turn)
+    const radius=span*(.125+.35*arrive)*(.32+.68*u)
+    const power=phase(release,release+.21)*phase(done,done-.37)
+    aura(X,Y,radius,'255,167,42',.53*power)
+    aura(X,Y,radius*.42,'255,225,111',.43*power)
+    const gleam=bump((t-6.78)*4.9)
+    if(!still)for(let i=0;i<39;i++){
+     const v=(i*.883+t*.49)%1,k=(1-v)*(.48+.38*C(i))
+     const x=X+C(3*i+v*4)*radius*k,y=Y+radius*(.59-v)*1.38
+     dust(x,y,span*.0029,power*S(PI*v)*.86,1,2)
+    }
+    g.globalCompositeOperation='source-over';g.globalAlpha=power
+    const spin=still?-.26:-.2+TAU*(u+turn)-.44*S(PI*turn)
+    brassKey.draw(g,X,Y,radius*power,spin,still?.81:.16+.64*arrive+.52*S(u*PI))
+    g.globalCompositeOperation='lighter'
+    const gx=X-radius*.19,gy=Y-radius*.179
+    aura(gx,gy,radius*.18,'255,236,168',gleam*.86)
+    if(gleam>.03&&!still){
+     g.fillStyle='#fff4d2'
+     g.save();g.translate(gx,gy);g.rotate(t*.93)
+     for(let j=0;j<4;j++){
+      const k=radius*gleam*(j%2?.094:.17)
+      g.globalAlpha=gleam;g.beginPath();g.moveTo(-1.61,0);g.lineTo(0,k);g.lineTo(1.61,0);g.fill()
+      g.rotate(PI*.5)
+     }
+     g.restore()
+    }
+   }
+   g.globalCompositeOperation='source-over'
+   g.fillStyle='#05111a';g.globalAlpha=.63*phase(done-.6,done);g.fillRect(0,0,w,h)
+  }
+  g.restore()
+ }
+ return {install,restore,update,present,project,near,tap,talk,offer,finish,keypress,hush,
+   get active(){return visible()},get shot(){return shot},get keyed(){return orchard.stage==='key'},
+   staticPose(){if(!pose)pose=model();return {r:pose,bolt:null,hit:[0,0,0],flash:0}}}
 })()
 
 
@@ -8268,9 +8906,9 @@ const story=(()=>{
   el('bag').title=pass?'猿島行きの乗船券（B）':spent?'霧の中へ戻る（B）':'隠れ猫の手帳（B）'
   el('catMark').style.display=pass?'none':'block'
   el('passMark').style.display=pass?'block':'none'
-  if(pass&&orchard.captured){
+  if(pass&&(orchard.captured||hearth.keyed)){
    el('total').textContent='持ちもの'
-   el('bag').title='持ちもの（B）';el('bag').setAttribute('aria-label','持ちもの　乗船券と小さなゾウ')
+   el('bag').title='持ちもの（B）';el('bag').setAttribute('aria-label','持ちもの　乗船券と'+(hearth.keyed?'カギ':'小さなゾウ'))
   }
   catNote()
  }
@@ -8345,7 +8983,10 @@ const story=(()=>{
   el('handBowl').hidden=id!=='share'
   if(id==='share')el('handBowl').src=supperArt.spin[0]
   el('friendLink').hidden=id!=='pass'||!orchard.captured
-  el('keepsake').hidden=id!=='tiny'
+  el('keyLink').hidden=id!=='pass'||!hearth.keyed
+  el('keepsake').hidden=id!=='tiny'&&id!=='brass'
+  el('journey').classList.toggle('gilded',id==='brass')
+  if(id==='tiny'||id==='brass')el('pocketModel').setAttribute('aria-label',(id==='brass'?'カギ':'小さなゾウ')+'。左右のドラッグか矢印キーで回転')
   el('ticket').hidden=!['pass','offer','earned'].includes(id)
   el('jReset').hidden=id!=='done'&&!(id==='pass'&&returned)
   el('jTitle').textContent=title
@@ -8471,14 +9112,24 @@ const story=(()=>{
   if(!guestState.enabled)el('guestSwitch').onclick()
   reset()
  }
- function companion(recent){
+ function companion(recent,fromFire=false){
   if(!orchard.captured||stage||!returned)return
-  show('tiny',recent?'小さなゾウをつかまえた':'小さなゾウ',recent?'手のひらにすっぽり収まった。':'','しまう',close,recent?'':'戻る',()=>receipt(false))
+  if(!recent&&hearth.near()){
+   show('tiny','小さなゾウ','','焚き火にくべる',()=>{
+    if(sheet!=='tiny'||!orchard.captured||!hearth.near())return
+    close();hearth.offer()
+   },fromFire?'やめておく':'戻る',fromFire?close:()=>receipt(false))
+  }else show('tiny',recent?'小さなゾウをつかまえた':'小さなゾウ',recent?'手のひらにすっぽり収まった。':'','しまう',close,recent?'':'戻る',()=>receipt(false))
+  orchard.admire(recent)
+ }
+ function keyItem(recent){
+  if(!hearth.keyed||!returned||stage)return
+  show('brass',recent?'カギを受け取った':'カギ','','しまう',close,recent?'':'戻る',()=>receipt(false))
   orchard.admire(recent)
  }
  function receipt(just){
   if(!ticket())return
-  const title=just?'乗船券を受け取った':orchard.captured?'持ちもの':returned?'戻ってきた乗船券':'猿島行きの乗船券'
+  const title=just?'乗船券を受け取った':orchard.captured||hearth.keyed?'持ちもの':returned?'戻ってきた乗船券':'猿島行きの乗船券'
   show(just?'earned':'pass',title,just?'「これで、みんなそろったね。\n　……これ、あげる。」':'','しまう')
  }
  function offer(replay=false){
@@ -8496,7 +9147,7 @@ const story=(()=>{
  }
  function restart(){
   if(!spent&&!returned)return
-  show('reset','猫探しをやり直す',(orchard.captured?'小さなゾウ、':'')+(angling.rod?'手帳と乗船券、訪れた場所、釣り竿、釣果の記録'+(feast.save?'と手帳の収集品':''):'手帳と乗船券、訪れた場所の記録')+'を消して、猫探しを最初からやり直しますか？','やり直す',()=>{
+  show('reset','猫探しをやり直す',(hearth.keyed?'カギ、':orchard.captured||hearth.active?'小さなゾウ、':'')+(angling.rod?'手帳と乗船券、訪れた場所、釣り竿、釣果の記録'+(feast.save?'と手帳の収集品':''):'手帳と乗船券、訪れた場所の記録')+'を消して、猫探しを最初からやり直しますか？','やり直す',()=>{
    if(sheet!=='reset')return
    for(let c of figurines){c.given=c.found=false;c.foundAt=null;c.hit=null}
    angling.load(null)
@@ -8705,7 +9356,7 @@ const story=(()=>{
   if(sheet){
    if(['Escape','KeyB'].includes(e.code)&&!e.repeat)close()
    if(e.code==='Tab'){
-    const list=[...el('leaflet').querySelectorAll('button')].filter(b=>!b.disabled&&b.getClientRects().length)
+    const list=[...el('leaflet').querySelectorAll('button,canvas[tabindex]')].filter(b=>!b.disabled&&b.getClientRects().length)
     const i=list.indexOf(document.activeElement)
     e.preventDefault();list[(i+(e.shiftKey?-1:1)+list.length)%list.length]?.focus()
    }
@@ -8722,7 +9373,7 @@ const story=(()=>{
   }
   return true
  }
- return {save,companion,get canSave(){return saveOK},install,open,notebook,speak,greetOrGive,collect,visit,frame,quiver,keypress,ticket,
+ return {save,companion,keyItem,get canSave(){return saveOK},install,open,notebook,speak,greetOrGive,collect,visit,frame,quiver,keypress,ticket,
   get active(){return !!stage},get awake(){return stage==='awake'},get modal(){return !!sheet},
   get knowsLake(){return lakeSeen},get time(){return t},get returned(){return returned&&!stage},
   tap,syncSound,
@@ -8780,7 +9431,7 @@ function stepSky(dt,diff){
  const old=skyDance.on
  if(orchard.running)return
  skyDance.update(story.returned&&!orchard.given,diff,clock,dt)
- if(orchard.loose)skyDance.prepare()
+ if(orchard.loose||hearth.active)skyDance.prepare()
  if(skyDance.on!==old){
   homeSky()
   lookHint()
@@ -8898,7 +9549,7 @@ function wake(){
  document.body.classList.remove('idle')
  clearTimeout(idleTimer)
  idleTimer=setTimeout(()=>{
-  if(orchard.running||!el('scoop').hidden||angling.busy||story.modal||catState.look||atlasOpen||!panel.hidden||contacts.size||keys.size||joyId!==null){wake();return}
+  if(hearth.shot||orchard.running||!el('scoop').hidden||angling.busy||story.modal||catState.look||atlasOpen||!panel.hidden||contacts.size||keys.size||joyId!==null){wake();return}
   if(document.activeElement?.matches('button:focus-visible,input:focus-visible,select:focus-visible'))return
   document.body.classList.add('idle')
  },alreadyUsed?5400:12500)
@@ -9078,7 +9729,7 @@ function hookup(c){
   if(e.type==='pointerup'&&p&&p.moved<7){
    const x=e.clientX/innerWidth,y=e.clientY/innerHeight
    if(story.active){story.tap(x,y,e.pointerType==='touch'||isTouch.matches?10:4);contacts.delete(e.pointerId);distancePinch=spread();return}
-   if(orchard.tap(x,y,e.pointerType==='touch'||isTouch.matches?13:5)){contacts.delete(e.pointerId);distancePinch=spread();return}
+   if(hearth.tap(x,y,e.pointerType==='touch'||isTouch.matches?14:6)||orchard.tap(x,y,e.pointerType==='touch'||isTouch.matches?13:5)){contacts.delete(e.pointerId);distancePinch=spread();return}
    let onGuest=false
    if(hit&&guestState.enabled){
     let dx=(x-hit[0])/hit[2],dy=(y-hit[1])/hit[3]
@@ -9156,6 +9807,7 @@ el('grade').onchange=e=>{grade=Number(e.target.value);needsSize=true;avg=0;frame
 addEventListener('keydown',e=>{
  if(e.altKey||e.metaKey||e.ctrlKey)return
  markActive()
+ if(hearth.keypress(e))return
  if(orchard.keypress(e))return
  if(angling.keypress(e))return
  if(story.keypress(e))return
@@ -9201,6 +9853,7 @@ document.addEventListener('visibilitychange',()=>{
  last=0
  visitorSpeech.pause(document.hidden)
  if(document.hidden&&orchard.running)orchard.hush()
+ if(document.hidden&&hearth.shot)hearth.hush()
  if(document.hidden){
   stopInput()
   if(playing)soundscape.ac.suspend().catch(()=>{})
@@ -9245,6 +9898,7 @@ function tick(now){
  balance(diff)
  if(needsSize||savedDpr!==devicePixelRatio)setSize()
  clock+=dt
+ if(hearth.update(diff,dt,lastAspect)){requestAnimationFrame(tick);return}
  if(orchard.frame(diff,dt,lastAspect)){requestAnimationFrame(tick);return}
  const mistFrame=story.active&&story.frame(diff,dt,lastAspect)
  stepSky(dt,diff)
@@ -9299,11 +9953,13 @@ function tick(now){
    fov=lerp(fov,max(fov,.483,min(1.14,.364/lastAspect)),reach)
   }
   let [view,lens]=viewOfCat(frame,fov,lastAspect)
+  hearth.project(view,lens)
   if(orchard.loose&&mode==='walk')orchard.locate(view,lens)
   if(story.active)view=story.quiver(view)
   crackle(clock,dt,view)
   render(view,clock,settings.ambient,0,lens,settings.size)
  }
+ if(hearth.active||orchard.captured)hearth.present()
  angling.present(diff)
  if(parley.inForest)parley.bubble()
  if(!ready){
@@ -9324,7 +9980,7 @@ async function useLite(){
   catState.amount=catState.focus=catState.turn=0
   lastFrame=null
   lite=await portableRenderer(sceneCanvas)
-  if(skyDance.on||orchard.loose)skyDance.prepare()
+  if(skyDance.on||orchard.loose||hearth.active)skyDance.prepare()
   el('gradeLabel').hidden=true
   el('modeNote').textContent='軽量表示です。「歩く」で森に入り、地図から焚き火に戻れます。'
   reset();a=ta;hookup(sceneCanvas);needsSize=true;story.rebind()
@@ -9357,6 +10013,7 @@ async function launch(){
   requestAnimationFrame(tick)
  }catch(e){console.error(e);await useLite()}
 }
+hearth.install()
 orchard.install()
 angling.install()
 story.install()
