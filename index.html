@@ -494,6 +494,12 @@ body.atWater #interface,body.atWater #notice,body.atWater #speech{visibility:hid
 #skyWords:after{content:'';position:absolute;top:98%;left:50%;width:18px;height:16px;background:#fff9ec;clip-path:polygon(0 0,100% 0,46% 100%)}
 #skySkip{position:absolute;right:var(--pad);bottom:var(--bot);height:42px;padding:0 15px;font-size:12px;letter-spacing:.07em;color:#fff0d8}
 #skySkip svg{width:15px;height:15px}
+#drillLink{width:100%;justify-content:flex-start;border-radius:14px;border:1px solid #acc9dc60;color:#dfebf3;letter-spacing:.1em;font-size:16px;padding:9px 15px;margin:0 auto 10px;background:linear-gradient(120deg,#91b6d624,#cee7ff04)}
+#drillLink .foundPart{width:51px;height:42px;stroke:none}
+#drillLink small{margin-left:auto;color:#e2edf3c9;font-size:12px}
+#drillLink:hover{background-color:#89bcdf16}
+#journey.iron #keepsake{background:radial-gradient(ellipse,#96c6da2a,transparent 68%)}
+#journey.iron #pocketModel{filter:drop-shadow(0 8px 9px #070f19a6)}
 #keyLink{width:100%;justify-content:flex-start;border-radius:14px;border:1px solid #efc99162;color:#ffdd99;letter-spacing:.1em;font-size:16px;padding:9px 15px;margin:0 auto 17px;background:linear-gradient(120deg,#ffac4a1f,#fffaec06)}
 #keyLink .wrought{width:51px;height:47px;stroke-width:2.6}
 #keyLink small{margin-left:auto;color:#fbf3ddbf;font-size:12px}
@@ -814,6 +820,18 @@ body.remembering #interface{visibility:hidden;opacity:0;transition:none}
 </g></svg></div>
 <img id="handBowl" alt="スペシャル天丼" hidden>
 <button id="friendLink" hidden><svg class="eleFace" viewBox="0 0 60 48" aria-hidden="true"><path fill="#728387" d="M22 9C12-2 0 4 2 20S12 34 21 29M38 9C48-2 60 4 58 20S48 34 39 29"/><path d="M15 16C15 6 23 4 30 4s15 2 15 12-5 14-10 15c-1 7 3 10 6 6l3 3c-5 8-15 7-17-1L25 31C19 29 15 24 15 16"/><path fill="#fff8d9" d="M25 23q-4 4-10 5 6 4 10 0M35 23q4 4 10 5-6 4-10 0"/><g fill="#0e2126"><circle cx="23" cy="18" r="2"/><circle cx="37" cy="18" r="2"/></g></svg>小さなゾウ<small>所持品</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+<button id="drillLink" hidden>
+ <svg class="foundPart" viewBox="0 0 60 50" aria-hidden="true" stroke="none">
+  <g transform="rotate(-35 30 25)">
+   <path d="M3 25 40 13v24Z" fill="#54627a"/>
+   <path d="M4 25q7 1 11 4l-4-3q12-2 13-8L9 23Zm13 5q18-5 15-15l-8 3q4 5-7 12m8 2q19-2 17-19l-7 2q4 8-10 17Z" fill="#abbccd"/>
+   <path d="M38 12q4 14 0 26h12q8-12 0-26Z" fill="#47566e" stroke="#dbac6d" stroke-width="1.5"/>
+   <path d="M49 12q8 11 0 26" fill="none" stroke="#92a3b9" stroke-width="2"/>
+   <circle cx="46" cy="23" r="4.6" fill="#f1be74" stroke="#563f36" stroke-width="1.2"/>
+   <path d="M43 23h5" stroke="#392719" stroke-width="2"/>
+  </g>
+ </svg>ドリル<small>所持品</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+</button>
 <button id="keyLink" hidden>
 <svg class="wrought" viewBox="0 0 52 48" aria-hidden="true"><g transform="rotate(-49 26 23)">
  <circle cx="26" cy="12" r="9.3" stroke="#e5ae63"/><circle cx="26" cy="12" r="3.9" fill="#c44d26" stroke-width="1.4"/>
@@ -1859,7 +1877,8 @@ float falloff(float r2){return (1.-smoothstep(11.,31.,r2))/(r2+.13);}
 const surfaceF=precisionGL+varyings+fogFn+`
 uniform sampler2D earth,bark,mineral,coal,shade,pathTex;
 uniform highp sampler2D shadow;
-uniform vec3 littleFoot,guest,footA,footB,catBase,roseBase,burrow2,burrow3,burrow4,burrow5,burrow6,burrow7,lakeStepA,lakeStepB;
+uniform vec3 littleFoot,guest,footA,footB,catBase,roseBase,burrow2,burrow3,burrow4,burrow5,burrow6,burrow7,lakeStepA,lakeStepB,drillBase;
+uniform float guestFloor;
 uniform float focusNear;
 float footOcclusion(vec3 a){
  vec2 d=P.xz-a.xy;
@@ -2032,7 +2051,7 @@ void main(){
  cold+=vec3(.033,.19,.26)*exp(-.137*dot(pine,pine))*albedo*(.4+.6*skywrap);
  vec3 lit=sqrt(cold*cold+warm*warm);
  lit=lit/(1.+.68*lit);
- if(P.y<.39&&guest.x<50.){
+ if(guest.x<50.&&P.y<.39+guestFloor){
   vec2 u=P.xz-guest.xy;
   vec2 dir=normalize(guest.xy);
   float across=dot(u,vec2(-dir.y,dir.x)),away=dot(u,dir);
@@ -2064,6 +2083,12 @@ void main(){
   lit+=albedo*vec3(.38,.354,.294)*sat(n.y)*sunfleck*forest;
   float shade=exp(-dot(v-vec2(.16,-.12),v-vec2(.16,-.12))*7.);
   lit*=1.-min(.96,.91*aa+.32*soft+.39*shade);
+  if(drillBase.y> -50.){
+   vec2 offset=P.xz-drillBase.xz;
+   float p=dot(offset,vec2(-.967,.255));
+   offset-=clamp(p,-.013,.19)*vec2(-.967,.255);
+   lit*=1.-.78*exp(-dot(offset,offset)*177.-abs(p)*2.3);
+  }
  }
  color=vec4(mist(lit+emissive,P,ray,dist),1.);
 }`
@@ -2569,9 +2594,9 @@ const visitor=(()=>{
    let dy=(floorY-g+up*.081-(bodyHeight-1.524*size))/size
    feet.push([dy,(footZ-z+fx*S(rot)-C(rot)*.037)/size,up,footX,footZ,floorY,footX-x-fx*C(rot)-S(rot)*.037])
   }
-  return {x,z,g,rot,lean,tilt,pulse,jump,arms,feet,blink,swayX,bodyHeight,step,greet}
+  return ramble.pose(t,{x,z,g,rot,lean,tilt,pulse,jump,arms,feet,blink,swayX,bodyHeight,step,greet})
  }
- function animate(t,portable){
+ function animate(t,portable,view){
   const b=sculpt(portable),{v,pose,count}=b,w=where(t)
   let sa=S(w.rot),ca=C(w.rot),sl=S(w.lean),cl=C(w.lean),st=S(w.tilt),ct=C(w.tilt),breath=w.pulse
   let lift=w.g+w.bodyHeight+w.jump
@@ -2582,6 +2607,10 @@ const visitor=(()=>{
    let leg=max(0,-joint)
    if(joint>0){
     const mat=w.arms[index]
+    if(w.march&&index===0&&x< -1.3){
+     const u=w.march.settled*ss(1.3,1.515,-x)
+     x=lerp(x,-1.361,u);y=lerp(y,.175,u);z=lerp(z,.098,u)
+    }
     let a=mat[0],s=mat[1],h=side*x-.961,j=y+.065,f=z-.038
     let ax=a*h-s*j,ay=s*h+a*j
     let px=mat[4]*ax-mat[5]*f,pz=mat[5]*ax+mat[4]*f
@@ -2623,6 +2652,7 @@ const visitor=(()=>{
    pose[i+10]=v[i];pose[i+11]=v[i+1]
   }
   b.location=w
+  if(w.march&&w.march.mount>.0001)return lakeProps.worn(b,w,view)
   return b
  }
  return {state,where,animate,sculpt}
@@ -3493,24 +3523,28 @@ const walker=(()=>{
   }
   // The original spiral stays on the right paw (joint 0, local -X).
   if(free){
-   if(!free.gone){
-    const u=free.shed
-    const anchor=add(free.hands[0],[-.351*u,.106*u-1.032*u*u,1.37*u])
-    bones[6]=joint(-.53*u,-.79*u,1.53*u,[-248,377,18],[(anchor[0]-swayX)/size,(anchor[1]-bob)/size,(anchor[2]-swayZ)/size])
-    p.pivot=anchor
+   // The released sleeve settles to the cat's right. Preserve its pose
+   // across the cut into free exploration, including a skipped scene.
+   const rest=ramble.place(p),u=free.shed
+   const anchor=free.hands[0].map((v,k)=>lerp(v,rest[k],u))
+   anchor[1]+=.032*S(PI*u)
+   if(!free.gone||ramble.ashore){
+    bones[6]=joint(.207*u,-.116*u,-.233*u,[-248,377,18],[(anchor[0]-swayX)/size,(anchor[1]-bob)/size,(anchor[2]-swayZ)/size])
+    if(!free.gone)p.pivot=anchor
+    else {p.loose=rest;p.small=low}
    }
   }else if(orchard.stage==='key'){
    const paw=transform(bones[6],-248,377,18)
    p.pivot=add([swayX,bob,swayZ],paw,size)
   }
-  if(p.pivot){
+  if(p.pivot||p.loose){
    const m=bones[6]
    p.mount=[[m[0],m[3],m[6]],[m[1],m[4],m[7]],[m[2],m[5],m[8]]]
   }
   const blinkPhase=(t+.42*S(.798*t))%4.86
   const blink=1-.946*max(free?free.closed:act?max(act.satisfied*.97,act.dish?.closed*.98||0):0,bell((blinkPhase-3.46)/.088),ss(.66,.92,S(t*.46))*bell((blinkPhase-3.8)/.083))
   const flick=bell((t%6.9-3.11)*6)*11+listen*4
-  let turn=.32*t+.41*S(1.14*t)+listen*.75+(sky?.spin||0),ca=C(turn),sa=S(turn)
+  let turn=(.32*t+.41*S(1.14*t)+listen*.75+(sky?.spin||0))*(free?1-free.shed:1),ca=C(turn),sa=S(turn)
   let per=unit(sub(eye,[x,g+.5,z]))
   let half=unit(add(per,[-.525,.8,.29])),rt=unit(add(per,[.47,.61,-.72]))
   for(let i=0;i<v.length;i+=12){
@@ -3621,7 +3655,7 @@ void main(){
  if(st.x>4.5)c+=sh*vec3(.33,.4,.48);
  else if(st.x<.5)c+=sh*vec3(.05,.052,.057);
  c*=.39+.61*forest;
- color=vec4(mix(c,mist(c,P,-v,d),.46),192./255.);
+ color=vec4(mix(c,mist(c,P,-v,d),.46),(st.x>8.5?203.:192.)/255.);
 }`
 
 /* The lake elephant. Signed latitudes keep the hand-shaped silhouette of the
@@ -4306,6 +4340,10 @@ void main(){
  float edge=pow(sat(1.-dot(n,V)),3.);
  float ao=attr.y*(.71+.29*smoothstep(.00,.158,P.y));
  vec3 c;
+ if(attr.x>6.5){
+  vec3 steel=attr.yzw*(.61+.39*forest)+key*vec3(.21,.112,.04)+vec3(.115,.137,.165)*pow(cold,21.);
+  color=vec4(mist(steel,P,-V,length(eye-P)),1.);return;
+ }
  if(attr.x<1.5){
   vec3 u=vec3(attr.zw,st.x);
   vec3 tex=texture(field,u*4.4).rgb;
@@ -4370,7 +4408,11 @@ function softwareGuest(ctx){
    let k=p[i+8],oc=p[i+9]*(.71+.29*ss(0,.158,y)),red,green,blue
    const sh2=sh*sh,sh4=sh2*sh2,sh8=sh4*sh4,sh16=sh8*sh8,sh32=sh16*sh16
    const c2=cold*cold,c4=c2*c2,c8=c4*c4,c12=c8*c4,c24=c12*c12
-   if(k===0){
+   if(k===7){
+    red=p[i+9]*(.61+.39*forest)+key*.21+.115*c24
+    green=p[i+10]*(.61+.39*forest)+key*.112+.137*c24
+    blue=p[i+11]*(.61+.39*forest)+key*.04+.165*c24
+   }else if(k===0){
     let spec=sh16*sh8*light,rim=(c12*cold+.41*edge)*forest
     red=(.325+.285*sky+.389*key+.105*spec+.114*rim)*oc
     green=(.053+.151*sky+.146*key+.088*spec+.115*rim)*oc
@@ -4512,7 +4554,7 @@ function softwareGuest(ctx){
       rgba[o+1]=p[a+4]*r+p[b+4]*u+p[c+4]*v
       rgba[o+2]=p[a+5]*r+p[b+5]*u+p[c+5]*v
      }
-     rgba[o+3]=255
+     rgba[o+3]=geo.walker&&pose[a*2+6]===9?254:255
     }
    }
   }
@@ -4585,6 +4627,11 @@ function softwareGuest(ctx){
   }
   if(w.walker){
    const s=717.76/bd
+   if(w.loose){
+    const [x,y,z]=w.loose
+    const [u,v]=project(frame,w.x+x-.08,w.g+y-.112,w.z+z+.021)
+    ellipse(u,v,.216*s,.048*s,.84)
+   }
    ellipse(bx+.08*s,by,.55*s,.061*s,.71)
    for(let [x,y,z,lift] of w.feet){
     const [u,v]=project(frame,x,y-lift,z)
@@ -4592,7 +4639,7 @@ function softwareGuest(ctx){
    }
    return
   }
-  const [ex,ey]=project(frame,w.x*1.34,w.g,w.z*1.34)
+  const [ex,ey]=w.march?project(frame,w.x+.095,w.g,w.z-.127):project(frame,w.x*1.34,w.g,w.z*1.34)
   let v=717.76/bd,h=clamp(.86/bd,.18,.83),a=1-3.23*w.jump
   ellipse((ex+bx)*.5,(ey+by)*.5,.46*v,.46*v*h,.41*a)
   ellipse(bx,by,.514*v,.4*v*h,.52*a)
@@ -4614,12 +4661,12 @@ function softwareGuest(ctx){
   who.hit=[(tx+cx)/width,(ty+cy)/height,(isCat?169:265)/(dist*width),(isCat?264:310)/(dist*height),dist]
   function hitRegion(left,top,scale,w,h){
    // Sample the same covered pixels that were composited on screen.
-   who.covered=(u,v,r)=>{
+   who.covered=(u,v,r,bit=false)=>{
     let i0=Math.round((u*width-tx-left)*scale),j0=Math.round((v*height-ty-top)*scale)
     let radius=min(30,Math.ceil(scale*r*width/innerWidth))
     for(let j=max(0,j0-radius);j<=min(h-1,j0+radius);j++)
      for(let i=max(0,i0-radius);i<=min(w-1,i0+radius);i++)
-      if((i-i0)**2+(j-j0)**2<=radius*radius&&rgba[4*(j*M+i)+3]>143)return true
+      if((i-i0)**2+(j-j0)**2<=radius*radius&&(bit?rgba[4*(j*M+i)+3]===254:rgba[4*(j*M+i)+3]>143))return true
     return false
    }
   }
@@ -4850,6 +4897,7 @@ function device(g){
      if(a>=1&&a<=actors.length){dist=d;match=a-1}
      continue
     }
+    if(walker.state.hit&&ramble.ashore&&abs(a-203)<2){dist=d;match=ramble}
     if(walker.state.hit&&abs(a-192)<2){dist=d;match=walker}
     for(let cat of figurines)if(cat.hit&&abs(a-cat.tag)<2){dist=d;match=cat}
    }
@@ -4945,10 +4993,11 @@ function render(frame,t,forest=1,mode=0,lensY=.432,flames=1){
  }
  const w=!frame.lake&&visitor.state.enabled?visitor.where(t):null
  let guestMesh=null
- if(w&&inView(frustum(camera),w.x-frame.eye[0],w.g+.499-frame.eye[1],w.z-frame.eye[2],.85,.71,.85))guestMesh=visitor.animate(t,false)
+ if(w&&inView(frustum(camera),w.x-frame.eye[0],w.g+.499-frame.eye[1],w.z-frame.eye[2],.85,.71,.85))guestMesh=visitor.animate(t,false,frame.eye)
  let foot=i=>w?[w.feet[i][3],w.feet[i][4],w.feet[i][2]]:[0,0,0]
  const bases=figurines.map(q=>onGround(q)?[q.o.x,q.o.g,q.o.z]:[0,100,0])
- const cast={littleFoot:orchard.floorShade(),lakeStepA:body.feet[0].slice(0,3),lakeStepB:body.feet[1].slice(0,3),catBase:bases[0],roseBase:bases[1],burrow2:bases[2],burrow3:bases[3],burrow4:bases[4],burrow5:bases[5],burrow6:bases[6],burrow7:bases[7],guest:w?[w.x+w.swayX,w.z,w.jump]:[100,100,0],footA:foot(0),footB:foot(1)}
+ const prop=stepper?.location.loose
+ const cast={guestFloor:w?.march?w.g:0,drillBase:prop?add([body.x,body.g,body.z],prop):[0,-100,0],littleFoot:orchard.floorShade(),lakeStepA:body.feet[0].slice(0,3),lakeStepB:body.feet[1].slice(0,3),catBase:bases[0],roseBase:bases[1],burrow2:bases[2],burrow3:bases[3],burrow4:bases[4],burrow5:bases[5],burrow6:bases[6],burrow7:bases[7],guest:w?[w.x+w.swayX,w.z,w.jump]:[100,100,0],footA:foot(0),footB:foot(1)}
  const glitter=fireflyMesh(t,frame.lake)
  function pass(target,c){
   gpu.clear(target)
@@ -5458,7 +5507,7 @@ function softwareTrail(canvas,ctx,load,paintGuest,paintWalker,fireFrame,glow,pai
   visitor.state.hit=null
   if(visitor.state.enabled&&!frame.lake){
    let g=visitor.where(t)
-   queue(visitor.state,{...g,bodyHeight:.41},paintGuest,()=>visitor.animate(t,true))
+   queue(visitor.state,{...g,bodyHeight:.41},paintGuest,()=>visitor.animate(t,true,frame.eye))
   }
   let pose=walker.poseAt(t)
   queue(walker.state,pose,paintWalker,()=>walker.animate(t,true,frame.eye,pose))
@@ -5718,7 +5767,7 @@ async function portableRenderer(canvas){
    fetchFrame('a'+(1000+key));fetchFrame('z'+key)
   }
   let zoom=max(canvas.width/1098,canvas.height/1792,min(canvas.height/768,canvas.width/674))*clamp(2.30/d,.91,2.16)
-  let mesh=visitor.state.enabled?visitor.animate(t,true):null
+  let mesh=visitor.state.enabled&&!ramble.moving()?visitor.animate(t,true,frame.eye):null
   let m=mesh?.location,focus=visitor.state.focus
   let center=m?projectGuest(frame,592/fl,384/fl,[m.x,m.g+.395,m.z]):[.5,.5,3]
   let cat=neko.state,item=cat.current,cf=cat.focus
@@ -5969,11 +6018,11 @@ function createSound(){
   }
   soles.push(buf)
  }
- function footstep(wood){
+ function footstep(wood,weight=1){
   if(ac.state!=='running'||settings.natureVol===0)return
-  const src=link(ac.createBufferSource(),air)
+  const src=link(ac.createBufferSource(),weight===1?air:gain(weight,air))
   src.buffer=soles[(wood?4:0)+F(R()*4)]
-  src.playbackRate.value=.89+.18*R()
+  src.playbackRate.value=(weight===1?.89:1.227)+.18*R()
   src.start()
  }
  const taps=[]
@@ -7880,6 +7929,77 @@ const lakeProps=(()=>{
  }
  const chip=()=>make('drop',({bead})=>bead(O,[1,1,1],[.87,.922,1],0,6,4))
  const dash=()=>make('guide',({ring})=>ring(O,.014,.0022,gold,1,8,true))
+ // Use the spiral from the cat's actual sculpture, with its original
+ // flutes, material bands, bevel and lock, in all subsequent poses.
+ const shaft=unit([-.79374,-.58549,.16503])
+ const radial=unit(cross(shaft,cross([-.058,.336,.94],shaft)))
+ function spiral(low){
+  const id=low?'fluteSmall':'flute'
+  if(cache.has(id))return cache.get(id)
+  const m=walker.sculpt(!!low),v=m.rest.slice(m.skinN*12)
+  for(let j=0;j<v.length;j+=12){
+   v[j]=(v[j]+248)*.001108;v[j+1]=(v[j+1]-377)*.001108;v[j+2]=(v[j+2]-18)*.001108
+   const bright=v[j+8]===6,oc=v[j+9]
+   v[j+6]=1
+   v[j+8]=oc*(bright?.415:.276);v[j+9]=oc*(bright?.486:.351);v[j+10]=oc*(bright?.564:.475)
+  }
+  const geo={n:v.length/12,v,i:m.index.slice(m.skinI).map(i=>i-m.skinN)}
+  cache.set(id,geo)
+  return geo
+ }
+ const empty={count:0,index:new Uint32Array(0),pose:new Float32Array(0)}
+ function loosePart(o,d,face,view,small=false){
+  const X0=cross(shaft,radial),side=unit(cross(d,face)),front=cross(side,d)
+  const mount=X0.map((u,k)=>add(add(mul(side,u),d,shaft[k]),front,radial[k]))
+  return compose(empty,{x:o[0],g:o[1],z:o[2],yaw:0,loose:O,mount,small},view,0)
+ }
+ let inspectPart=null
+ function exhibit(canvas,spin){
+  if(canvas.width!==652||canvas.height!==420){canvas.width=652;canvas.height=420}
+  const g=canvas.getContext('2d')
+  if(!inspectPart)inspectPart=softwareGuest(g)
+  const view=cameraFrame([0,0,.53],0,0)
+  const d=unit([-.927*C(spin),-.421,.927*S(spin)])
+  const geo=loosePart(mul(d,-.103),d,[S(spin),.211,C(spin)],view.eye)
+  geo.above=true;geo.location={x:0,g:0,z:0,bodyHeight:0,swayX:0,jump:0}
+  g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,652,420)
+  g.setTransform(1,0,0,1,-266,-174)
+  inspectPart(geo,view,0,1,1,{tx:-266,ty:-174,width:652,height:420,zoom:1},null,0)
+ }
+ function worn(b,w,view){
+  const a=w.march,arm=w.arms[0],c=C(w.rot),s=S(w.rot)
+  // Evaluate the right-hand joint at the palm and knuckles using the
+  // same shoulder, breathing and torso transforms that deform the skin.
+  function hand(x,y,z){
+   let h=x-.961,j=y+.065,f=z-.038,k=arm[0]*h-arm[1]*j
+   let X=-.961-arm[4]*k+arm[5]*f,Y=arm[1]*h+arm[0]*j-.065,Z=.038+arm[5]*k+arm[4]*f
+   X*=1-.38*w.pulse;Z*=1-.38*w.pulse;Y*=1+w.pulse
+   const by=C(w.tilt)*Y+S(w.tilt)*Z,bz=C(w.tilt)*Z-S(w.tilt)*Y
+   const xx=X*C(w.lean)-by*S(w.lean),yy=X*S(w.lean)+by*C(w.lean)
+   return [w.x+w.swayX+.285*(xx*c+bz*s),w.g+w.bodyHeight+w.jump+.285*yy,w.z+.285*(bz*c-xx*s)]
+  }
+  const grip=hand(1.325,.153,.094),dir=unit(sub(hand(1.545,.279,.151),grip))
+  const face=[s,.44,c],eye=view||[w.x,w.g+1.38,w.z+2.18]
+  const start=add(eye,unit(sub(grip,eye)),.638)
+  const reach=1-a.mount
+  const o=grip.map((v,i)=>lerp(v,start[i],reach))
+  o[1]-=reach*(.57+.233*reach);o[0]-=.109*S(PI*a.mount)
+  const part=loosePart(o,dir,face,eye,!!b.portable)
+  const n=b.count+part.count,k=b.index.length
+  let out=b.dressed
+  if(!out||out.count!==n){
+   out=b.dressed={count:n,front:k,pose:new Float32Array(n*12),index:new Uint32Array(k+part.index.length)}
+   out.index.set(b.index)
+   for(let i=0;i<part.index.length;i++)out.index[k+i]=b.count+part.index[i]
+  }
+  out.location=w;out.pose.set(b.pose)
+  for(let i=0,j=b.count*12;i<part.pose.length;i+=12,j+=12){
+   for(let m=0;m<8;m++)out.pose[j+m]=part.pose[i+m]
+   out.pose[j+8]=7
+   for(let m=0;m<3;m++)out.pose[j+9+m]=part.pose[i+8+m]
+  }
+  return out
+ }
  // A separate vertex buffer avoids any edits to the cached character.
  function compose(model,p,view,clock){
   const a=p.free,t=a?.time||0,r=a?.rig||p.act?.dish
@@ -7894,19 +8014,22 @@ const lakeProps=(()=>{
    const d=sub(q,o),length=hypot(...d)
    if(length>.0001)place(cylinder(n),o,axis(d),[w,length,w],c,glow)
   }
-  if(p.pivot){
-   const mount=p.mount
-   const shaft=unit([-.79374,-.58549,.16503])
-   const radial=unit(cross(shaft,cross([-.058,.336,.94],shaft)))
+  let accessories=0
+  if(p.pivot||p.loose){
+   const mount=p.mount,pivot=p.pivot||p.loose
    const face=inBasis(mount,radial),right=unit(cross(inBasis(mount,Y),face)),up=cross(face,right)
    const panel=[right,up,face],tube=matrix(mount,axis(shaft))
-   const seat=add(add(p.pivot,tube[1],.028),face,.0969)
-   const twist=a?(-1.46*ss(1.78,2.4,t)+.104*ss(2.4,2.54,t)):0
+   const seat=add(add(pivot,tube[1],.028),face,.0969)
+   const twist=p.loose?-1.356:a?(-1.46*ss(1.78,2.4,t)+.104*ss(2.4,2.54,t)):0
    const rotor=matrix(panel,tipZ(twist))
-   place(cuff(),p.pivot,tube,[1.14,1,1.14])
+   place(cuff(),pivot,tube,[1.14,1,1.14])
    place(socket(),seat,matrix(panel,tipX(PI/2)))
    place(cylinderFace(),seat,rotor)
    for(let s of [-1,1])place(screw(),add(add(seat,right,.0245*s),face,.005),panel)
+   if(p.loose){
+    place(spiral(p.small),pivot,mount)
+    accessories=local.length
+   }
    if(a&&t>.42&&t<3.21){
     // A constant-size key approaches along the keyway. The rotating
     // cylinder carries the key until it is drawn back, then releases.
@@ -7970,7 +8093,9 @@ const lakeProps=(()=>{
   const q=b.v,idx=b.i
   q.set(model.pose.subarray(0,12*nt));idx.set(model.index.subarray(0,it))
   const light=unit([-.431,.732,.564]),half=unit(add(unit(sub(view,add(base,[0,.45,0]))),light))
+  const itemHalf=accessories?unit(add(unit(sub(view,add(base,p.loose))),light)):half
   for(const [m,o,[x,y,z],tint,glow] of local){
+   const bit=accessories-- > 0,H=bit?itemHalf:half
    const src=m.v
    for(let k=0;k<m.i.length;k++)idx[it++]=nt+m.i[k]
    const sx=1/hypot(...x),sy=1/hypot(...y),sz=1/hypot(...z)
@@ -7982,16 +8107,17 @@ const lakeProps=(()=>{
     }
     const h=q[j+3],l=q[j+4],r=q[j+5],spark=src[i+6]
     const gain=lerp(.42+.61*clamp(light[0]*h+light[1]*l+light[2]*r)+.062*l,1,glow)
-    const spec=(spark ? .55 : .091)*pow(clamp(h*half[0]+l*half[1]+r*half[2]),spark?28:13)
-    q[j+6]=spark?5:2;q[j+7]=1
-    for(let k=0;k<3;k++)q[j+8+k]=(tint?tint[k]:src[i+8+k])*gain+spec
+    const spec=(spark ? .55 : .091)*pow(clamp(h*H[0]+l*H[1]+r*H[2]),spark?28:13)
+    const rim=bit?.29*pow(clamp(.82*l+.49*h-.29*r),6):0
+    q[j+6]=bit?9:spark?5:2;q[j+7]=1
+    for(let k=0;k<3;k++)q[j+8+k]=(tint?tint[k]:src[i+8+k])*gain+spec+rim
     q[j+11]=1
    }
    nt+=m.n
   }
   return {walker:true,pose:q.subarray(0,nv*12),count:nv,index:idx.subarray(0,ni),front:model.skinI,location:p}
  }
- return {compose}
+ return {compose,exhibit,worn}
 })()
 /* Quiet water. The cat's little bamboo pole is a separate prop; casting
    it never starts the player's fishing minigame or makes a catch. */
@@ -8087,7 +8213,8 @@ const quietWater=(()=>{
   const tall=ss(1.23,.45,aspect)
   const eye=mix([-.83+1.82*tall,1.39+.147*tall,4.32],[.19,1.062,2.96],k)
   const target=mix([.756,.16-.068*tall,1.08],[.061,.537,.16],k)
-  const lens=lerp(max(.362,(.412-.098*tall)/aspect),max(.255,.208/aspect),k)
+  const lens=lerp(max(.362,(.412-.098*tall)/aspect),max(.255,.243/aspect),k)
+  target[0]-=.032*tall+.051*k
   return [eye,target,lens]
  }
  function view(t,aspect){
@@ -8121,7 +8248,7 @@ const quietWater=(()=>{
   const glow=still?0:.16*bell((t-2.43)/.22)
   if(glow>0){g.fillStyle='rgba(255,202,122,'+glow+')';g.fillRect(0,0,w,h)}
  }
- const sounds=[[1.64,'insert'],[2.37,'unbolt'],[2.83,'insert'],[3.8,'drop'],[7.56,'ceramic'],
+ const sounds=[[1.64,'insert'],[2.37,'unbolt'],[2.83,'insert'],[3.95,'ceramic'],[7.56,'ceramic'],
    ...supperTable.bites.map(t=>[t+.062,'crunch']),[19.34,'sigh'],
    ...[[15.57,'ceramic'],[18.07,'cast'],[19.33,'drop']].map(([t,id])=>[t+supperTable.more,id])]
  function action(old,t){
@@ -8341,7 +8468,8 @@ const orchard=(()=>{
  }
  function drawToy(){
   const canvas=el('pocketModel')
-  if(state==='key'){brassKey.inspect(canvas,spin);return}
+  if(canvas.pocketItem==='drill'){lakeProps.exhibit(canvas,spin);return}
+  if(state==='key'||state==='fishing'){brassKey.inspect(canvas,spin);return}
   if(!portrait){
    canvas.width=652;canvas.height=420
    portrait=portableSky(canvas.getContext('2d'),()=>{})
@@ -8810,6 +8938,7 @@ const hearth=(()=>{
   el('emberTalk').onclick=talk
   el('skySkip').onclick=finish
   el('keyLink').onclick=()=>story.keyItem(false)
+  el('drillLink').onclick=()=>story.drillItem()
  }
  function settle(){
   stopInput();parley.clear();homeSky();changeMode('sit',false)
@@ -9933,6 +10062,233 @@ const album=(()=>{
 })()
 
 
+/* The little spiral has a single owner in the present. The album plays
+   the original lakeside scene with a separate, non-interactive prop. */
+const ramble=(()=>{
+ const resting=0,bag=1,fitted=2,porch=3
+ const start=[.639,-1.018],size=.285
+ const depart=3.08,pace=1.036
+ const paths=[]
+ let owner=resting,age=0,stamp=0,passing=false,facingPlayer=-.376
+ const blend=(a,b,k)=>a.map((x,i)=>lerp(x,b[i],k))
+ const present=()=>orchard.fishing&&!album.active&&!story.active
+ const moving=()=>owner>=fitted&&present()
+ const carried=()=>owner===bag&&present()
+ function load(data){
+  owner=resting;age=stamp=0;facingPlayer=-.376;passing=false
+  if(!orchard.fishing||!data)return
+  if(data.where==='bag')owner=bag
+  if(data.where==='path'||data.where==='porch'){
+   passing=data.passing===true
+   const end=route().end
+   age=stamp=data.where==='porch'?end:clamp(Number.isFinite(data.t)?data.t:0,0,end)
+   if(Number.isFinite(data.face))facingPlayer=clamp(data.face,-PI,PI)
+   owner=age>=end?porch:fitted
+  }
+ }
+ function save(){
+  if(owner===resting||!orchard.fishing)return {}
+  if(owner===bag||owner===porch)return {drill:{where:owner===bag?'bag':'porch'}}
+  const drill={where:'path',t:Math.round(age*1000)/1000}
+  if(age<depart+.03)drill.face=facingPlayer
+  if(passing)drill.passing=true
+  return {drill}
+ }
+ function range(){
+  const eye=mode==='walk'?[x,z]:[S(a)*d,C(a)*d]
+  return hypot(eye[0]-start[0],eye[1]-start[1])
+ }
+ function near(){
+  return carried()&&guestState.enabled&&!lakeside.on&&!angling.busy&&!atlasOpen&&range()<=(mode==='walk'?2.85:3.85)
+ }
+ function take(){
+  if(!present()||owner!==resting||story.modal||angling.busy||atlasOpen||album.shifting)return
+  if(!lakeside.on){
+   const p=walker.poseAt(clock),o=place(p)
+   if(mode!=='walk'||hypot(p.x+o[0]-x,p.z+o[2]-z)>3.3){toast('もう少し近づいてみよう');return}
+  }
+  owner=bag;story.save()
+  if(playing)soundscape.chime(1)
+  story.drillItem(true)
+ }
+ function attach(){
+  if(!near()||album.shifting)return
+  story.close();parley.clear();stopInput()
+  if(mode!=='walk')changeMode('walk',false)
+  if(guestState.look)zoomGuest(false)
+  // Meet the player on their side of the clearing before turning away.
+  const bearing=atan2(x-start[0],z-start[1])+.31
+  facingPlayer=atan2(S(bearing),C(bearing))
+  // If the player is on the lake side, go around them in the clearing.
+  // Choose once, so walking behind the visitor cannot reroute it.
+  const clearance=path=>{
+   let gap=10
+   for(let d=0;d<4.8;d+=.05){
+    const [u,v]=path.point(d)
+    gap=min(gap,hypot(x-u,z-v))
+   }
+   return gap
+  }
+  const gap=clearance(route(false))
+  passing=gap<.7&&clearance(route(true))>gap+.04
+  owner=fitted;age=stamp=0;walkTime=0
+  // The player keeps their own position and bearing throughout the walk.
+  guestState.hello=guestState.ember=-30
+  story.save();wake()
+ }
+ // The centre of the cottage door is at local X=0, Z=2.05. Approach
+ // the treads perpendicularly after leaving the last path lantern.
+ function route(detour=passing){
+  const key=detour?1:0
+  if(paths[key])return paths[key]
+  const approach=z=>[cabin[0]+S(-.226)*z,cabin[1]+C(-.226)*z]
+  const clearing=detour?[[.25,-1.285],[-.24,-1.52],[-.44,-2.12],[-.393,-2.76],[-.21,-3.41],[.094,-4.07]]:
+   [[.54,-2.23],[.47,-3.16],[.43,-3.89]]
+  const way=[start,...clearing,[.45,-4.6],[1.08,-5.18],
+   [1.87,-5.38],[3.17,-5.23],[4.58,-5.52],[5.61,-5.77],[6.22,-6.03],[6.53,-6.39],
+   [BX,-6.94],[BX,-8.7],[BX,-12.2],[BX,-13.91],[BX,-14.64],[6.48,-15.78],
+   [6.05,-17.49],[6.08,-18.84],[6.45,-19.87],[7.33,-21.13],[8.35,-22.03],
+   approach(3.95),approach(3.31),approach(2.742)]
+  const line=[{x:start[0],z:start[1],d:0}]
+  let length=0,pause=0
+  for(let n=1;n<way.length;n++){
+   const a=way[max(0,n-2)],b=way[n-1],c=way[n],d=way[min(n+1,way.length-1)]
+   const count=Math.ceil(hypot(c[0]-b[0],c[1]-b[1])*35)
+   for(let j=1;j<=count;j++){
+    const t=j/count,last=line[line.length-1]
+    function pos(i){
+     const u=(c[i]-a[i])*.42,v=(d[i]-b[i])*.42,l=c[i]-b[i]
+     return b[i]+t*(u+t*(3*l-2*u-v+t*(u+v-2*l)))
+    }
+    const x=pos(0),z=pos(1)
+    length+=hypot(x-last.x,z-last.z)
+    line.push({x,z,d:length})
+   }
+   if(n===clearing.length+6)pause=length
+  }
+  function point(s){
+   s=clamp(s,0,length)
+   let i=0,j=line.length-1
+   while(j-i>1){const k=(i+j)>>1;if(line[k].d<=s)i=k;else j=k}
+   const a=line[i],b=line[j],f=(s-a.d)/(b.d-a.d)
+   return [lerp(a.x,b.x,f),lerp(a.z,b.z,f)]
+  }
+  function direction(s){
+   const a=point(s-.215),b=point(s+.215)
+   return atan2(b[0]-a[0],b[1]-a[1])
+  }
+  // End every leg in double support. The brief pause before the bridge
+  // gives a walker time to catch up. Shorter steps lead onto the porch.
+  const sections=[]
+  let elapsed=depart,from=0
+  for(const [to,speed,wait] of [[pause,pace,1.86],[length-1.38,pace,0],[length,.644,0]]){
+   const dist=to-from,steps=2*Math.round(dist/.574),span=dist/steps
+   const ramp=.409,duration=dist/speed+ramp
+   sections.push({from,to,elapsed,duration,ramp,span,steps,speed})
+   from=to;elapsed+=duration+wait
+  }
+  return paths[key]={length,point,direction,sections,end:elapsed+.69}
+ }
+ function motion(t){
+  const path=route(),segs=path.sections
+  let section=segs[0]
+  for(const seg of segs)if(t>=seg.elapsed)section=seg
+  const {from,to,elapsed,duration,ramp,span,steps,speed}=section
+  const dt=clamp(t-elapsed,0,duration),rem=duration-dt
+  const dist=dt<ramp?from+speed*dt*dt/(2*ramp):
+   rem<ramp?to-speed*rem*rem/(2*ramp):from+speed*(dt-.5*ramp)
+  // Give the trailing foot one last half stride before the stop.
+  const stride=clamp((dist-from)/span,0,steps)
+  const pace=stride+ss(steps-2,steps,stride)
+  const pause=t-segs[0].elapsed-segs[0].duration
+  const glance=ss(.02,.74,pause)*ss(1.85,1.056,pause)
+  const walking=clamp(min(dt,rem)/ramp)
+  const loc=path.point(dist),heading=path.direction(dist)
+  return {section,dist,pace,loc,heading,glance,walking}
+ }
+ function pose(t,w){
+  if(!moving())return w
+  const q=route(),u=age,{section,dist,loc,pace,heading,glance,walking}=motion(u)
+  const raise=ss(.04,.81,u)*ss(2.76,1.85,u),turn=ss(1.98,depart+.03,u)
+  const mount=ss(.46,1.41,u),settled=ss(1.28,1.49,u)
+  const arrive=ss(q.length-1.38,q.length,dist),idle=ss(q.end-.77,q.end+.23,u)
+  const sway=still?.31:1,weight=S(PI*pace)*walking,step=weight*sway
+  const meet=ss(.005,.862,u),face=lerp(-.376,shortest(-.376,facingPlayer),meet)
+  const body=lerp(face,shortest(face,heading),turn)
+  const yaw=turn>=1?heading:body
+  const rot=yaw+.072*step-2.78*glance-.127*raise+.042*sway*S(1.61*t)*(1-walking)+.115*idle*S(.903*t)
+  const g=hiking.height(...loc),feet=[],arms=[]
+  const kick=ss(1.307,1.407,u)*ss(1.769,1.407,u)
+  let height=1.524*size+.016*abs(step)+.004*S(2.22*t)-.027*kick
+  const pre=ss(0,.37,u)
+  const greeting=ss(0,.28,t-guestState.hello)*ss(1.54,.67,t-guestState.hello)*(1-walking)*turn
+  const pivot=max(S(PI*turn),S(PI*glance),S(PI*meet)*min(1,abs(face+.376)))
+  const lean=.064*step-.091*raise+.101*kick+.028*S(2*t)+.071*glance
+  const nod=.066+.104*walking+.127*raise-.148*kick+.143*arrive+.04*C(2.4*t)
+  // Feet are planted in world space between toe-off and the next landing.
+  // Both feet sample the actual bridge arch and the cottage steps.
+  function plant(m,side){
+   const s=section.from+m*section.span,pt=q.point(s)
+   const yaw=turn<1?body:q.direction(s)-2.293*glance
+   return [pt[0]+side*.203*C(yaw)+.037*S(yaw),pt[1]-side*.203*S(yaw)+.037*C(yaw)]
+  }
+  for(let i=0;i<2;i++){
+   const side=i*2-1,prior=w.arms[i]
+   const angle=i?-.97-.22*step+.339*glance+.52*greeting+.082*S(t*2.09):
+     -.997+.715*raise+.148*step-.122*kick+.11*arrive+.03*C(2.34*t)
+   const forward=i?.079-.731*weight:.233+.547*weight+.419*raise+.122*arrive
+   const v=lerp(atan2(prior[1],prior[0]),angle,pre)
+   const f=lerp(atan2(prior[5],prior[4]),forward,pre)
+   const b=lerp(atan2(prior[3],prior[2]),i?.065*C(2.37*t)+.23*S(10*t)*greeting:0,pre)
+   arms.push([C(v),S(v),C(b),S(b),C(f),S(f)])
+   const j=F(pace),swing=i===j%2,phase=pace-j
+   const lift=swing?S(phase*PI)**2:0
+   const p=plant(max(0,j-1),side),r=plant(min(section.steps,j+1),side)
+   let foot=swing?blend(p,r,ease(phase)):plant(j,side)
+   if(j>section.steps)foot=plant(section.steps,side)
+   const floor=hiking.height(...foot),l=lift*(.069+.057*arrive)+.04*pivot*(.58+side*.42*S(8.44*u))
+   const dy=(floor-g+l-(height-1.524*size))/size,leg=.789*size*side
+   feet.push([dy,(foot[1]-loc[1]+leg*S(rot)-.037*C(rot))/size,lift,foot[0],foot[1],floor,foot[0]-loc[0]-leg*C(rot)-.037*S(rot)])
+  }
+  const anim={x:loc[0],z:loc[1],rot,g,arms,feet,bodyHeight:height,blink:max(w.blink,ss(1.32,1.407,u)*ss(1.58,1.422,u)),
+   jump:0,swayX:.019*step*C(rot)+.005*C(t*2.05),pulse:.012*S(2.22*t),step,greet:raise,lean,tilt:nod,
+   march:{mount,raise,glance,settled,arrive,dist,walking}}
+  if(pre<1){
+   for(const k of ['rot','lean','tilt','bodyHeight','jump','pulse','g','swayX','x','z'])anim[k]=lerp(w[k],anim[k],pre)
+   for(let i=0;i<2;i++)feet[i]=blend(w.feet[i],feet[i],pre)
+  }
+  return anim
+ }
+ function step(dt){
+  const inspecting=el('inspect'),away=moving()
+  if(inspecting.hidden!==away)inspecting.hidden=away
+  if(!away||owner===porch||story.modal||angling.busy||atlasOpen||!panel.hidden||album.shifting||!guestState.enabled)return
+  const old=age
+  age=min(route().end,age+dt)
+  if(playing){
+   if(old<1.41&&age>=1.41)soundscape.supper('insert')
+   const a=motion(old),b=motion(age)
+   if(a.section===b.section&&F(a.pace)!==F(b.pace)&&!lakeside.on){
+    const [u,v]=b.loc,dist=mode==='walk'?hypot(x-u,z-v):hypot(u,v)
+    if(dist<7.3)soundscape.footstep(onBridge(u,v)||hiking.height(u,v)>terrain(u,v)+.06,.45*ss(7.3,.55,dist))
+   }
+  }
+  if(age>=route().end)owner=porch
+  if(age-stamp>1.55||owner===porch){stamp=age;story.save()}
+ }
+ function checkpoint(){
+  if(owner===fitted&&moving()&&stamp!==age&&!album.shifting){stamp=age;story.save()}
+ }
+ // Pivot coordinates are local to the body of the fishing cat.
+ function place(p){
+  const dx=-.359,dz=.179
+  return [dx,hiking.height(p.x+dx,p.z+dz)-p.g+.113,dz]
+ }
+ return {load,save,pose,step,checkpoint,place,near,carried,take,attach,moving,
+  get ashore(){return album.active||owner===resting},
+  get atDoor(){return owner===porch&&present()}}
+})()
+
 const story=(()=>{
  const saveKey='takibi.sarushima.1'
  let returned=false,speaker=null,elapsed=0
@@ -9946,7 +10302,7 @@ const story=(()=>{
   try{
    localStorage.setItem(saveKey,JSON.stringify({
     places:figurines.map(c=>c.given?2:c.found?1:0),spent,returned,
-    foundAt:figurines.map(c=>c.foundAt),lakeSeen,seen:stops.map(s=>!!s.seen),fishing:angling.save
+    foundAt:figurines.map(c=>c.foundAt),lakeSeen,seen:stops.map(s=>!!s.seen),fishing:angling.save,...ramble.save()
    }))
   }catch(e){saveOK=false}
   refresh()
@@ -9984,7 +10340,7 @@ const story=(()=>{
   if(changed)save()
  }
  function install(){
-  angling.load(null)
+  ramble.load(null);angling.load(null)
   description=sceneCanvas.getAttribute('aria-label')
   try{
    let s=JSON.parse(localStorage.getItem(saveKey)||'null')
@@ -10000,6 +10356,7 @@ const story=(()=>{
     spent=s.spent===true&&handed()===8
     returned=!spent&&s.returned===true&&handed()===8
     if(returned||spent)angling.load(s.fishing)
+    if(returned)ramble.load(s.drill)
    }
   }catch(e){saveOK=false}
   el('bag').onclick=open
@@ -10050,7 +10407,11 @@ const story=(()=>{
   el('journey').classList.toggle('album',id==='memories')
   el('friendLink').hidden=id!=='pass'||!orchard.captured
   el('keyLink').hidden=id!=='pass'||!hearth.keyed
-  el('keepsake').hidden=id!=='tiny'&&id!=='brass'
+  el('drillLink').hidden=id!=='pass'||!ramble.carried()
+  el('pocketModel').pocketItem=id
+  el('journey').classList.toggle('iron',id==='drill')
+  if(id==='drill')el('pocketModel').setAttribute('aria-label','ドリル。左右のドラッグか矢印キーで回転')
+  el('keepsake').hidden=id!=='tiny'&&id!=='brass'&&id!=='drill'
   el('journey').classList.toggle('gilded',id==='brass')
   if(id==='tiny'||id==='brass')el('pocketModel').setAttribute('aria-label',(id==='brass'?'カギ':'小さなゾウ')+'。左右のドラッグか矢印キーで回転')
   el('ticket').hidden=!['pass','offer','earned'].includes(id)
@@ -10202,6 +10563,19 @@ const story=(()=>{
   }else show('tiny',recent?'小さなゾウをつかまえた':'小さなゾウ',recent?'手のひらにすっぽり収まった。':'','しまう',close,recent?'':'戻る',()=>receipt(false))
   orchard.admire(recent)
  }
+ function drillItem(recent=false,fromVisitor=false){
+  if(!ramble.carried()||stage||album.shifting)return
+  if(fromVisitor&&!ramble.near()){toast('もう少し近づいてみよう');return}
+  const attach=!recent&&ramble.near()
+  if(attach){
+   show('drill','ピンクのモンスター','右腕にドリルを取り付けますか？','取り付ける',()=>{
+    if(sheet==='drill'&&ramble.carried())ramble.attach()
+   },'やめておく',fromVisitor?close:()=>receipt(false))
+  }else{
+   show('drill',recent?'ドリルを拾った':'ドリル','小さな鍵穴が残っている。','しまう',close,recent?'':'戻る',()=>receipt(false))
+  }
+  orchard.admire(recent)
+ }
  function keyItem(recent){
   if(!hearth.keyed||!returned||stage)return
   if(album.active){remembered('brass','カギを受け取った');return}
@@ -10219,7 +10593,8 @@ const story=(()=>{
   show('offer',replay?'あのときの記憶':'ピンクのモンスター',replay?'乗船券を渡したところから再生します。\n'+motion:'猿島行きの乗船券を渡しますか？\n'+motion,replay?'再生する':'チケットを渡す',()=>depart(replay),'あとで')
  }
  function greetOrGive(){
-  if(album.active){greet();return}
+  if(album.active||ramble.moving()){greet();return}
+  if(ramble.carried()){drillItem(false,true);return}
   if(!ticket()){greet();return}
   if(mode==='walk'){
    const v=visitor.where(clock)
@@ -10230,10 +10605,10 @@ const story=(()=>{
  function restart(){
   if(album.active||album.shifting)return
   if(!spent&&!returned)return
-  show('reset','猫探しをやり直す',(hearth.keyed?'カギ、':orchard.captured||hearth.active?'小さなゾウ、':'')+(angling.rod?'手帳と乗船券、訪れた場所、釣り竿、釣果の記録'+(feast.save?'と手帳の収集品':''):'手帳と乗船券、訪れた場所の記録')+'を消して、猫探しを最初からやり直しますか？','やり直す',()=>{
+  show('reset','猫探しをやり直す',(ramble.carried()?'ドリル、':'')+(hearth.keyed?'カギ、':orchard.captured||hearth.active?'小さなゾウ、':'')+(angling.rod?'手帳と乗船券、訪れた場所、釣り竿、釣果の記録'+(feast.save?'と手帳の収集品':''):'手帳と乗船券、訪れた場所の記録')+'を消して、猫探しを最初からやり直しますか？','やり直す',()=>{
    if(sheet!=='reset')return
    for(let c of figurines){c.given=c.found=false;c.foundAt=null;c.hit=null}
-   angling.load(null)
+   ramble.load(null);angling.load(null)
    spent=returned=lakeSeen=false
    lastShoreX=lastShoreZ=Infinity
    stops.forEach((s,i)=>s.seen=i===0)
@@ -10474,7 +10849,7 @@ const story=(()=>{
   }
   return true
  }
- return {close,refresh,watchFog,dismissFog,get browsing(){return sheet==='memories'},save,companion,keyItem,get canSave(){return saveOK},install,open,notebook,speak,greetOrGive,collect,visit,frame,quiver,keypress,ticket,
+ return {close,refresh,watchFog,dismissFog,get browsing(){return sheet==='memories'},save,companion,keyItem,drillItem,get canSave(){return saveOK},install,open,notebook,speak,greetOrGive,collect,visit,frame,quiver,keypress,ticket,
   get active(){return !!stage},get awake(){return stage==='awake'},get modal(){return !!sheet},
   get knowsLake(){return lakeSeen},get time(){return t},get returned(){return returned&&!stage},
   tap,syncSound,
@@ -10623,6 +10998,7 @@ function greet(){
 }
 function inspectGuest(){
  if(!guestState.enabled)return
+ if(ramble.moving()){greet();return}
  let show=!guestState.look
  reset()
  if(show){zoomGuest(true);greet()}
@@ -10729,7 +11105,7 @@ function navigate(dt){
   let dx=dist*(C(yaw)*side-S(yaw)*forward),dz=-dist*(S(yaw)*side+C(yaw)*forward)
   let body=z< -19&&abs(x+4.1)<4.36?walker.poseAt(clock):null
   let n=max(1,Math.ceil(hypot(dx,dz)/.072)),x0=x,z0=z
-  for(let k=0;k<n;k++)[x,z]=hiking.advance(x,z,dx/n,dz/n,mGuest,body,catState.enabled)
+  for(let k=0;k<n;k++)[x,z]=hiking.advance(x,z,dx/n,dz/n,mGuest?.march&&!side&&!forward?null:mGuest,body,catState.enabled)
   let delta=hypot(x-x0,z-z0)
   let phase=F(walkTime/PI)
   walkTime+=delta*3.93
@@ -10752,14 +11128,14 @@ function navigate(dt){
  let breathe=still||contacts.size?0:.0063
  let cameraY=h+breathe*S(clock*.67),heading=a+breathe*.6*S(clock*.381)
  let dist=d
- if(mGuest){
+ if(mGuest&&!mGuest.march){
   let angle=atan2(mGuest.x,mGuest.z),near=abs(shortest(heading,angle)-heading)
   let barrier=hypot(mGuest.x,mGuest.z)+.665
   dist=lerp(d,max(d,barrier),ss(.94,.38,near))
  }
  let eye=[S(heading)*dist,cameraY,C(heading)*dist]
  let pan=heading,tilt=atan2(.45-cameraY,dist)+breathe*.296*S(clock*.411)
- if(mGuest){
+ if(mGuest&&!mGuest.march){
   let dx=eye[0]-mGuest.x,dz=eye[2]-mGuest.z
   let face=shortest(heading,atan2(dx,dz)),f=guestState.focus
   let portrait=ss(1.02,.47,lastAspect)*ss(.32,.01,abs(d-2.30))*ss(1.18,.38,abs(shortest(a,startYaw)-a))
@@ -10831,6 +11207,12 @@ function hookup(c){
    const x=e.clientX/innerWidth,y=e.clientY/innerHeight
    if(story.active){story.tap(x,y,e.pointerType==='touch'||isTouch.matches?10:4);contacts.delete(e.pointerId);distancePinch=spread();return}
    if(hearth.tap(x,y,e.pointerType==='touch'||isTouch.matches?14:6)||orchard.tap(x,y,e.pointerType==='touch'||isTouch.matches?13:5)){contacts.delete(e.pointerId);distancePinch=spread();return}
+   if(walker.state.hit&&ramble.ashore&&orchard.fishing&&!album.active&&!catState.focus){
+    const r=e.pointerType==='touch'||isTouch.matches?15:6
+    if(lite?walker.state.covered?.(x,y,r,true):gpu.identify(x,y,r)===ramble){
+     ramble.take();contacts.delete(e.pointerId);distancePinch=spread();return
+    }
+   }
    let onGuest=false
    if(hit&&guestState.enabled){
     let dx=(x-hit[0])/hit[2],dy=(y-hit[1])/hit[3]
@@ -10951,8 +11333,10 @@ addEventListener('focusin',wake)
 function stopInput(){contacts.clear();keys.clear();stopJoy()}
 addEventListener('blur',stopInput)
 addEventListener('resize',()=>{needsSize=true})
+addEventListener('pagehide',ramble.checkpoint)
 document.addEventListener('visibilitychange',()=>{
  last=0
+ if(document.hidden)ramble.checkpoint()
  visitorSpeech.pause(document.hidden)
  if(document.hidden&&orchard.running)orchard.hush()
  if(document.hidden&&hearth.shot)hearth.hush()
@@ -11001,6 +11385,7 @@ function tick(now){
  if(needsSize||savedDpr!==devicePixelRatio)setSize()
  if(album.draw(diff)){requestAnimationFrame(tick);return}
  clock+=dt
+ ramble.step(dt)
  if(hearth.update(diff,dt,lastAspect)){requestAnimationFrame(tick);return}
  if(orchard.frame(diff,dt,lastAspect)){requestAnimationFrame(tick);return}
  const mistFrame=story.active&&story.frame(diff,dt,lastAspect)
