@@ -513,10 +513,14 @@ body.atWater #interface,body.atWater #notice,body.atWater #speech{visibility:hid
 #drillLink:hover{background-color:#89bcdf16}
 #journey.iron #keepsake{background:radial-gradient(ellipse,#96c6da2a,transparent 68%)}
 #journey.iron #pocketModel{filter:drop-shadow(0 8px 9px #070f19a6)}
-#keyLink{width:100%;justify-content:flex-start;border-radius:14px;border:1px solid #efc99162;color:#ffdd99;letter-spacing:.1em;font-size:16px;padding:9px 15px;margin:0 auto 17px;background:linear-gradient(120deg,#ffac4a1f,#fffaec06)}
+#goldLink,#keyLink{width:100%;justify-content:flex-start;border-radius:14px;border:1px solid #efc99162;color:#ffdd99;letter-spacing:.1em;font-size:16px;padding:9px 15px;margin:0 auto 17px;background:linear-gradient(120deg,#ffac4a1f,#fffaec06)}
+#goldLink{margin-bottom:10px}
+#goldLink .goldCat{width:51px;height:44px;stroke:none}
+#journey.golden #keepsake{background:radial-gradient(ellipse,#d187281f,transparent 68%)}
+#journey.golden #keepsake:after{bottom:4%;width:54%;left:23%}
 #keyLink .wrought{width:51px;height:47px;stroke-width:2.6}
-#keyLink small{margin-left:auto;color:#fbf3ddbf;font-size:12px}
-#keyLink:hover{background-color:#ecc79016}
+#goldLink small,#keyLink small{margin-left:auto;color:#fbf3ddbf;font-size:12px}
+#goldLink:hover,#keyLink:hover{background-color:#ecc79016}
 #journey.gilded #leaflet{background:radial-gradient(ellipse at 50% 38%,#8952233b,transparent 65%),linear-gradient(135deg,#182625fb,#121b20fc)}
 #journey.gilded #keepsake{background:radial-gradient(ellipse,#ffbc4c20,transparent 68%)}
 #journey.gilded #keepsake:after{opacity:.44;bottom:5%;height:6%;width:50%;left:25%}
@@ -886,6 +890,19 @@ body.lastReel #interface .brand{opacity:0}
  <circle cx="26" cy="12" r="9.3" stroke="#e5ae63"/><circle cx="26" cy="12" r="3.9" fill="#c44d26" stroke-width="1.4"/>
  <path d="M26 21v25m-3-21h6m-6 8h6m-3 4h8v3m-8 3h10"/><circle cx="26" cy="0" r="2" stroke-width="1.8"/>
 </g></svg>カギ<small>所持品</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+<button id="goldLink" hidden>
+ <svg class="goldCat" viewBox="0 0 52 48" aria-hidden="true" stroke="none">
+  <defs><linearGradient id="catGold" x1="0" x2=".89" y1="0" y2=".78">
+   <stop stop-color="#ffebb1"/><stop offset=".55" stop-color="#e9b659"/><stop offset="1" stop-color="#9f5e28"/>
+  </linearGradient></defs>
+  <path d="M15 26Q5 21 11 3Q12 1 19 7Q25 5 31 7Q38 1 39 3Q45 21 35 26C48 44 41 46 25 46S2 44 15 26Z" fill="url(#catGold)" stroke="#f4c985" stroke-width="1.1"/>
+  <path d="M16 26Q25 32 34 26Q25 36 16 26" fill="#7b471f"/>
+  <path d="M14 14q7-2 8 4q-6 2-8-4m22 0q-7-2-8 4q6 2 8-4" fill="#483021"/>
+  <path d="m22.5 20 5 0-2.5 2.7z" fill="#59321b"/>
+  <path d="M21.5 23q2.4 1.5 3.5-.9q1.2 2.4 3.5.9" fill="none" stroke="#59321b" stroke-width="1.2"/>
+  <path d="m44 18 1.3 5.5L50 25l-4.7 1L44 32l-1-6-5-1 5-1.5z" fill="#ffeeb6"/>
+ </svg>金色の猫<small>所持品</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+</button>
 <button id="memoryLink" hidden aria-controls="memoryList">
 <svg class="night" viewBox="0 0 52 46" aria-hidden="true">
  <path fill="#ffd894" stroke="none" d="M22 3a13 13 0 1 0 16 17A13 13 0 0 1 22 3"/>
@@ -4944,6 +4961,7 @@ function softwareGuest(ctx){
     }
    }
   }
+  if(geo.keepsake)g.clearRect(0,0,M,M)
   g.putImageData(image,0,0,0,0,w,h)
   if(geo.walker&&geo.location.free){
    if(depth?.reflect)depth.reflect(frame,x0,y0,w,h,scale,zbuffer,rgba,M)
@@ -7056,12 +7074,12 @@ function createSound(){
   if(k==='bite')chime(0)
   if(k==='reel')for(let j=0;j<15;j++)rustle(t+.057*j+.0013*j*j,2080,710,.036,.32-.012*j)
  }
- function chime(which){
+ function chime(which,aboard=false){
   const notes=[[659.25,987.77],[739.99,1108.73],[493.88,659.25],[493.88,659.25,987.77,1318.51]][which]
   for(let i=0;i<notes.length;i++){
    const at=ac.currentTime+.128*i
    for(let h of [1,2.004]){
-    let g=gain(0,woods),o=link(ac.createOscillator(),g)
+    let g=gain(0,aboard?main:woods),o=link(ac.createOscillator(),g)
     o.frequency.value=notes[i]*h
     const peak=(h===1?.055:.013)*settings.natureVol
     g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(peak,at+.014)
@@ -7353,7 +7371,7 @@ function createSound(){
  }
 
  let shipBus=null
- function vessel(t,was=0,listener=null){
+ function vessel(t,was=0,listener=null,hasCat=false){
   if(t==null){
    if(shipBus){
     automate(shipBus.shore.gain,0,.12)
@@ -7449,6 +7467,7 @@ function createSound(){
   }
   if(edge(22.157)||edge(26.35)||edge(140.09)||edge(143.72))grain(.004,.121,.078,2470)
   for(const [i,when] of [28.4,30.55,32.95,34.7,36.21,38.65,40.46,42.36,127.6].entries())if(edge(when)){
+   if(i===8&&hasCat)continue
    note(257+i*13,.039,.122,0,.002,152);note(1107+53*(i%3),.138,.052,.006)
    grain(.002,.109,.141,1220)
   }
@@ -9942,6 +9961,7 @@ const orchard=(()=>{
  }
  function drawToy(){
   const canvas=el('pocketModel')
+  if(canvas.pocketItem==='gold'){companions.inspect(canvas,spin);return}
   if(canvas.pocketItem==='drill'){lakeProps.exhibit(canvas,spin);return}
   if(state==='key'||state==='fishing'){brassKey.inspect(canvas,spin);return}
   if(!portrait){
@@ -12124,6 +12144,8 @@ const companions=(()=>{
  const starts=[28.4,30.55,32.95,34.7,36.21,38.65,40.46,42.36,127.6]
  const row=marks.map((x,i)=>({x,y:i===8?1.234:1.277,z:i===8?-1.338:-1.567,
    i,step:starts[i],angle:i===8?-.15:PI+.24*x+.104*C(i*3.87),scale:i===8?.336:i%2?.401:.466,turn:-50,face:0}))
+ const ninth=row[8]
+ let pickedAt=Infinity,hand=null
  let hello=-20,show=-20
  const claw=()=>{hello=show=-20;for(let o of row)o.turn=-50}
  const point=(p,yaw,u,v,w)=>[p[0]+C(yaw)*u+S(yaw)*w,p[1]+v,p[2]+C(yaw)*w-S(yaw)*u]
@@ -12215,15 +12237,23 @@ const companions=(()=>{
   const elapsed=t-o.turn,face=ss(.01,.56,elapsed)*ss(4.66,3.6,elapsed)
   const yaw=o.angle-b.rot+face*atan2(S(o.face-o.angle),C(o.face-o.angle))
   const a=C(yaw),d=S(yaw),age=t-o.step
-  const size=o.scale*(still?1:.036+.964*ss(-.464,-.027,age))
+  const lifting=o===ninth&&hand!==null
+  const reach=lifting?.52*ss(0,.51,elapsed):0
+  const vanish=lifting?ss(.58,.93,elapsed):0
+  const size=o.scale*(still?1:.036+.964*ss(-.464,-.027,age))*(1-vanish)
   const y0=o.y+(still?0:.053*ss(-.19,-.49,age)+.013*bell((age-.087)*27))
-  if(geo.last===yaw&&age>1&&geo.done){send('sill'+id,geo);return}
+  if(!lifting&&geo.last===yaw&&age>1&&geo.done){send('sill'+id,geo);return}
+  let X=o.x,Y=y0,Z=o.z
+  if(lifting){
+   X=lerp(X,hand[0],reach);Z=lerp(Z,hand[2],reach)
+   Y=lerp(Y,hand[1]-.108,reach)+.042*S(PI*ss(0,.68,elapsed))+.16*vanish
+  }
   const q=geo.pose,p=geo.src
   for(let j=0;j<q.length;j+=12){
    const x=p[j]-b.x,z=p[j+2]-b.z
-   q[j]=o.x+(x*a+z*d)*size;q[j+1]=y0+(p[j+1]-b.g)*size;q[j+2]=o.z+(z*a-x*d)*size
+   q[j]=X+(x*a+z*d)*size;q[j+1]=Y+(p[j+1]-b.g)*size;q[j+2]=Z+(z*a-x*d)*size
    const nx=q[j+3]=a*p[j+3]+d*p[j+5],ny=q[j+4]=p[j+4],nz=q[j+5]=a*p[j+5]-d*p[j+3]
-   const light=.63+.47*clamp(.41-.44*nx+.66*ny+.19*nz)+.22*clamp(-nz)
+   const light=.63+.47*clamp(.41-.44*nx+.66*ny+.19*nz)+.22*clamp(-nz)+(lifting?.42*bell((elapsed-.41)*5.7):0)
    const gold=id===8
    const base=p[j+8]
    q[j+8]=(gold?base*1.94:p[j+8])*light
@@ -12231,14 +12261,17 @@ const companions=(()=>{
    q[j+10]=(gold?p[j+10]*.58:p[j+10])*light
    q[j+11]=1
   }
-  geo.done=age>1;geo.last=yaw;geo.uploaded=false
+  geo.done=!lifting&&age>1;geo.last=yaw;geo.uploaded=false
   send('sill'+id,geo)
  }
  function draw(frame,t,draft,send){
   if(t<27.9)return
   const eye=frame.eye,planes=frustum(frame)
   const see=(x,y,z,w,h,d)=>inView(planes,x-eye[0],y-eye[1],z-eye[2],w,h,d)
-  for(let o of row)if(t>o.step-(still?0:.465)&&see(o.x,o.y+.148,o.z,.143,.195,.128))statuette(o,t,send)
+  for(let o of row){
+   if(o===ninth&&t>=pickedAt+(still?0:.93))continue
+   if(t>o.step-(still?0:.465)&&see(o.x,o.y+.148,o.z,.143,.195,.128))statuette(o,t,send)
+  }
   if(t>44.96){
    const [x,z]=path(t)
    if(see(x,1,z,.578,.61,.578))sailor(t,eye,draft,send)
@@ -12256,7 +12289,16 @@ const companions=(()=>{
    const dist=hypot((u-(px??.5))/(pad+.5*w/(cam.lens[0]*max(.08,d))),(v-(py??.5))/(pad+.5*h/(l*max(.08,d))))
    if(d>.051&&dist<1.12)aims.push({id,d,dist})
   }
-  for(let o of row)if(t>o.step)target(o,[o.x,o.y+.144,o.z],.103,.169)
+  for(let o of row){
+   if(t<=o.step)continue
+   if(o!==ninth)target(o,[o.x,o.y+.144,o.z],.103,.169)
+   else if(t<pickedAt){
+    // Shorter and closer than the row behind it. Cover the head and
+    // base separately so a tap on a neighbouring cat stays distinct.
+    target(o,[o.x,o.y+.159,o.z],.061,.065)
+    target(o,[o.x,o.y+.061,o.z],.081,.072)
+   }
+  }
   if(t>45.46){
    const [x,z,a]=path(t)
    target('cat',[x,1.023,z],.286,.55)
@@ -12269,6 +12311,10 @@ const companions=(()=>{
   if(id==='cat'){show=t;return 'cat'}
   if(id==='pink'){hello=t;return 'pink'}
   id.turn=t;id.face=atan2(eye[0]-id.x,eye[2]-id.z)
+  if(id===ninth){
+   pickedAt=t;hand=eye
+   return 'gold'
+  }
   if(playing)soundscape.chime(id.i%2)
   return 'clay'
  }
@@ -12281,8 +12327,43 @@ const companions=(()=>{
   if(t>=60&&abs(v)<.89)u=min(1.152,u)
   return [clamp(u,-1.669,1.669),clamp(v,-.793,1.516)]
  }
- function reset(){claw();for(let m of minis)if(m)m.uploaded=false}
- return {draw,camera,pick,reset,path,avoid,starts}
+ function reset(owned=false){
+  claw();pickedAt=owned?-Infinity:Infinity;hand=null
+  for(let m of minis)if(m)m.uploaded=false
+ }
+ // Keep the source sculpture in forest coordinates. Turn a separate,
+ // denser copy under a warm key light for the keepsake viewer.
+ let bust=null
+ function inspect(canvas,spin){
+  if(canvas.width!==652||canvas.height!==420){canvas.width=652;canvas.height=420}
+  const ctx=canvas.getContext('2d')
+  if(!bust){
+   const m=neko.sculpture(true)
+   bust={src:m.pose,index:m.index,count:m.count,pose:new Float32Array(m.pose.length),
+    above:true,keepsake:true,location:{x:0,g:0,z:0,swayX:0,jump:0,bodyHeight:0},paint:softwareGuest(ctx)}
+  }
+  const p=bust.src,q=bust.pose,b=neko.location
+  const a=C(spin-b.rot),d=S(spin-b.rot)
+  for(let j=0;j<p.length;j+=12){
+   const x=p[j]-b.x,z=p[j+2]-b.z
+   q[j]=a*x+d*z;q[j+1]=p[j+1]-b.g-.326;q[j+2]=a*z-d*x
+   const nx=a*p[j+3]+d*p[j+5],ny=p[j+4],nz=a*p[j+5]-d*p[j+3]
+   const face=clamp(-.47*nx+.59*ny+.657*nz)
+   const rim=pow(clamp(.84*nx+.46*ny-.24*nz),4)
+   const pearl=pow(clamp(-.323*nx+.29*ny+.901*nz),46)
+   const glaze=.533+.524*face+.27*rim+.125*ny
+   const glint=(.42*pearl+.32*rim)*clamp(.19+2.9*p[j+8])
+   q[j+8]=p[j+8]*1.94*glaze+glint
+   q[j+9]=p[j+9]*1.34*glaze+.835*glint
+   q[j+10]=p[j+10]*.58*glaze+.526*glint
+  }
+  const view=cameraFrame([0,.129,1.617],0,-.0796)
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,652,420)
+  ctx.save();ctx.translate(-266,-174)
+  bust.paint(bust,view,0,1,1,{tx:-266,ty:-174,width:652,height:420,zoom:1.69},null,0)
+  ctx.restore()
+ }
+ return {draw,camera,pick,reset,path,avoid,starts,inspect}
 })()
 /* Render the revolving clay figure into a little depth buffer shared by
    both window shaders. The waterline clips it again in angular space. */
@@ -12357,21 +12438,22 @@ const ferry=(()=>{
  const c=C(-.226),s=S(-.226),announcement=shipLine
  const local=(a,b)=>[a*c-b*s,a*s+b*c]
  let atSea=false,age=0,resume=0,checkpoint=0,sailed=false,voice=null,returnView=null
- let art=null,ink=null,ended=false,recital=false,echoed=false,captionUntil=-1,whisper=false
+ let art=null,ink=null,ended=false,recital=false,echoed=false,captionUntil=-1,whisper=false,goldCat=false
  const stamp=()=>sailed&&mill.open
  function load(record){
   if(atSea)land(false)
-  resume=0;age=0;sailed=ended=echoed=recital=false
+  resume=0;age=0;sailed=ended=echoed=recital=goldCat=false
   if(!mill.open||record?.punched!==true)return
   sailed=true
   // Old voyages stopped saving at 47 s. Let existing players see
   // the entire reunion after the original on-board announcement.
   resume=Number.isFinite(record.sec)?clamp(record.sec,0,record.edition===2?148:28):0
   ended=record.finale===true;echoed=record.whisper===true
+  goldCat=ended&&record.goldCat===true
  }
  function record(){
   if(!stamp())return {}
-  return {passage:{punched:true,edition:2,finale:ended,whisper:echoed,sec:Math.min(148,Math.floor(atSea&&!recital?age:resume))}}
+  return {passage:{punched:true,edition:2,finale:ended,whisper:echoed,...(goldCat?{goldCat:true}:{}),sec:Math.min(148,Math.floor(atSea&&!recital?age:resume))}}
  }
  function where(){return local(x-cabin[0],z-cabin[1])}
  function possible(){
@@ -12400,6 +12482,11 @@ const ferry=(()=>{
   if(atSea){
    if(panel.hidden){
     const who=companions.pick(age,px,py,touch)
+    if(who==='gold'){
+     if(!recital&&!goldCat){goldCat=true;story.save()}
+     if(playing&&soundscape)soundscape.chime(3,true)
+     toast(recital?'思い出の中で金色の猫を拾った':story.canSave?'金色の猫を手に入れた':'金色の猫を拾った（保存できません）')
+    }
     if(who==='cat')speak('ほら、釣れたよ。',3.05,true)
     if(who==='pink')speak('工夫したね',2.85)
    }
@@ -12427,7 +12514,7 @@ const ferry=(()=>{
   atSea=true;age=again&&!memory?max(2.56,from):0;checkpoint=F(age/3)
   whisper=again&&!memory&&echoed
   if(!again)echoed=false
-  companions.reset();farewell.invalidate()
+  companions.reset(goldCat&&!memory);farewell.invalidate()
   el('cabinPA').hidden=el('lastLight').hidden=true;captionUntil=0
   el('voyageBack').hidden=false;el('notice').classList.remove('show')
   document.body.classList.add('aboard')
@@ -12475,7 +12562,7 @@ const ferry=(()=>{
   const edge=sec=>t0<sec&&age>=sec
   if(edge(1.84)&&!recital){sailed=true;story.save()}
   if(playing&&soundscape){
-   soundscape.vessel?.(age,t0,lastFrame&&age>45&&age<84?companions.camera(lastFrame):null)
+   soundscape.vessel?.(age,t0,lastFrame&&age>45&&age<84?companions.camera(lastFrame):null,goldCat&&!recital)
    if(voice)visitorSpeech.update(voice,min(diff,.21))
   }
   if(edge(22.3))speak(announcement,4.9)
@@ -12556,7 +12643,7 @@ const ferry=(()=>{
   el('voyageBack').onclick=()=>land()
  }
  return {install,load,record,prepare,texture,pixels,tap,possible,params,step,keypress,land,start,
-  get reciting(){return recital},get ended(){return ended&&stamp()},get stamped(){return stamp()},get active(){return atSea},get time(){return age}}
+  get goldCat(){return goldCat},get reciting(){return recital},get ended(){return ended&&stamp()},get stamped(){return stamp()},get active(){return atSea},get time(){return age}}
 })()
 const story=(()=>{
  const saveKey='takibi.sarushima.1'
@@ -12588,7 +12675,7 @@ const story=(()=>{
   el('passMark').style.display=pass?'block':'none'
   if(pass&&returned){
    el('total').textContent='持ちもの'
-   el('bag').title='持ちもの（B）';el('bag').setAttribute('aria-label','持ちもの　乗船券'+(hearth.keyed?'とカギ':orchard.captured?'と小さなゾウ':''))
+   el('bag').title='持ちもの（B）';el('bag').setAttribute('aria-label','持ちもの　乗船券'+(hearth.keyed?'とカギ':orchard.captured?'と小さなゾウ':'')+(ferry.goldCat?'と金色の猫':''))
   }
   catNote()
  }
@@ -12630,6 +12717,11 @@ const story=(()=>{
    }
   }catch(e){saveOK=false}
   el('bag').onclick=open
+  el('goldLink').onclick=()=>{
+   if(sheet!=='pass'||!ferry.goldCat||album.active)return
+   show('gold','金色の猫','','しまう',close,'戻る',()=>receipt(false))
+   orchard.admire(false)
+  }
   el('memoryLink').onclick=()=>{
    if(sheet!=='pass'||!returned||album.active||album.shifting)return
    album.list()
@@ -12676,13 +12768,16 @@ const story=(()=>{
   el('memoryList').hidden=id!=='memories'
   el('journey').classList.toggle('album',id==='memories')
   el('friendLink').hidden=id!=='pass'||!orchard.captured
+  el('goldLink').hidden=id!=='pass'||!ferry.goldCat
+  el('journey').classList.toggle('golden',id==='gold')
+  if(id==='gold')el('pocketModel').setAttribute('aria-label','金色の猫。左右のドラッグか矢印キーで回転')
   el('keyLink').hidden=id!=='pass'||!hearth.keyed
   el('tray').hidden=id!=='meal'
   el('drillLink').hidden=id!=='pass'||!ramble.carried()
   el('pocketModel').pocketItem=id
   el('journey').classList.toggle('iron',id==='drill')
   if(id==='drill')el('pocketModel').setAttribute('aria-label','ドリル。左右のドラッグか矢印キーで回転')
-  el('keepsake').hidden=id!=='tiny'&&id!=='brass'&&id!=='drill'
+  el('keepsake').hidden=id!=='tiny'&&id!=='brass'&&id!=='drill'&&id!=='gold'
   el('journey').classList.toggle('gilded',id==='brass')
   if(id==='tiny'||id==='brass')el('pocketModel').setAttribute('aria-label',(id==='brass'?'カギ':'小さなゾウ')+'。左右のドラッグか矢印キーで回転')
   el('ticket').classList.remove('flipSide')
@@ -12926,7 +13021,7 @@ const story=(()=>{
  function restart(){
   if(album.active||album.shifting)return
   if(!spent&&!returned)return
-  show('reset','猫探しをやり直す',(ramble.carried()?'ドリル、':'')+(hearth.keyed?'カギ、':orchard.captured||hearth.active?'小さなゾウ、':'')+(angling.rod?'手帳と乗船券、訪れた場所、釣り竿、釣果の記録'+(feast.save?'と手帳の収集品':''):'手帳と乗船券、訪れた場所の記録')+'を消して、猫探しを最初からやり直しますか？','やり直す',()=>{
+  show('reset','猫探しをやり直す',(ferry.goldCat?'金色の猫、':'')+(ramble.carried()?'ドリル、':'')+(hearth.keyed?'カギ、':orchard.captured||hearth.active?'小さなゾウ、':'')+(angling.rod?'手帳と乗船券、訪れた場所、釣り竿、釣果の記録'+(feast.save?'と手帳の収集品':''):'手帳と乗船券、訪れた場所の記録')+'を消して、猫探しを最初からやり直しますか？','やり直す',()=>{
    if(sheet!=='reset')return
    for(let c of figurines){c.given=c.found=false;c.foundAt=null;c.hit=null}
    ferry.load(null);ramble.load(null);angling.load(null)
